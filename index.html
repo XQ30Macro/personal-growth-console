@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="个人总控台">
+<meta name="theme-color" content="#0b1120">
+<title>2026–2031 个人提升总控台</title>
+<link id="appleTouchIcon" rel="apple-touch-icon" href="">
+<link id="pwaManifest" rel="manifest" href="">
+<style>
+:root {
+  --bg: #0b1120;
+  --bg2: #111a2e;
+  --card: rgba(17, 26, 46, 0.88);
+  --card-border: rgba(148, 163, 184, 0.14);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --gold: #f59e0b;
+  --green: #10b981;
+  --red: #f43f5e;
+  --purple: #a78bfa;
+  --radius: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(circle at 15% -10%, #1e293b 0%, var(--bg) 45%, #070b14 100%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.app-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: calc(12px + var(--safe-top)) 14px calc(32px + var(--safe-bottom));
+}
+/* Top Bar */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 12px 16px; backdrop-filter: blur(16px); margin-bottom: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #0ea5e9, #f59e0b);
+  display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0b1120; font-size: 16px; flex-shrink: 0;
+}
+.brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+.brand small { display: block; color: var(--muted); font-size: 11px; }
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+select, input, textarea {
+  background: rgba(15, 23, 42, 0.9); color: var(--text);
+  border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 9px;
+  padding: 7px 10px; font-size: 13px; font-family: inherit; outline: none;
+}
+select:focus, input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.18); }
+.btn {
+  border: 1px solid rgba(148,163,184,0.22); background: rgba(30,41,59,0.85); color: var(--text);
+  padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+}
+.btn:hover { background: rgba(51,65,85,0.95); border-color: rgba(148,163,184,0.4); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff; }
+.btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: transparent; color: #0b1120; }
+.btn-green { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #042f2e; }
+.btn-danger { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.4); color: #fda4af; }
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; background: rgba(15,23,42,0.8); border: 1px solid var(--card-border);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-gray { background: #64748b; }
+.dot-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.dot-amber { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.dot-red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+/* Alert Banner */
+.fallback-banner {
+  display: none; margin-bottom: 14px; padding: 12px 16px; border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(244,63,94,0.16), rgba(245,158,11,0.12));
+  border: 1px solid rgba(244,63,94,0.42);
+}
+.fallback-banner.show { display: block; }
+.fallback-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
+.fallback-step { background: rgba(15,23,42,0.7); border: 1px solid rgba(244,63,94,0.22); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px;
+}
+@media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+.kpi-card {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.kpi-label { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.kpi-val { font-size: 24px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.5px; }
+.kpi-sub { font-size: 11px; color: var(--muted); }
+.badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.b-green { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+.b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; }
+.b-red { background: rgba(244,63,94,0.18); color: #fda4af; }
+.b-gray { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+.quick-toggle {
+  margin-top: 6px; width: 100%; justify-content: center; padding: 6px 8px; font-size: 11px;
+}
+
+/* Charts Row */
+.charts-row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 860px) { .charts-row { grid-template-columns: 1fr; } }
+.panel {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 14px 16px; backdrop-filter: blur(12px);
+}
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.panel-title { font-size: 14px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 6px; }
+.seg-group { display: inline-flex; background: rgba(15,23,42,0.8); padding: 3px; border-radius: 9px; border: 1px solid var(--card-border); }
+.seg-btn {
+  border: none; background: transparent; color: var(--muted); padding: 4px 9px; border-radius: 7px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.seg-btn.active { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex-shrink: 0; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--card-border); background: rgba(15,23,42,0.7); color: var(--muted); cursor: pointer;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(59,130,246,0.22));
+  border-color: rgba(56,189,248,0.55); color: #fff;
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Grids & Forms */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select, .field textarea { width: 100%; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+  border: 1px solid var(--card-border); background: rgba(15,23,42,0.7); color: var(--muted);
+  user-select: none;
+}
+.chip.active { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.55); color: #6ee7b7; font-weight: 600; }
+.chip-tag.active { background: rgba(56,189,248,0.2); border-color: rgba(56,189,248,0.55); color: #7dd3fc; }
+
+/* Journal Timeline */
+.journal-item {
+  background: rgba(15,23,42,0.65); border: 1px solid var(--card-border); border-radius: 11px;
+  padding: 12px; margin-bottom: 10px;
+}
+.journal-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; }
+.journal-body { font-size: 12.5px; color: #cbd5e1; display: grid; gap: 4px; }
+
+/* Broadcasting */
+.timer-box {
+  background: linear-gradient(135deg, rgba(14,165,233,0.12), rgba(245,158,11,0.10));
+  border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; padding: 14px;
+}
+.timer-clock { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; color: #f8fafc; }
+.stage-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+@media (max-width: 640px) { .stage-pills { grid-template-columns: repeat(2, 1fr); } }
+.st-pill {
+  padding: 6px 8px; border-radius: 8px; font-size: 11px; background: rgba(15,23,42,0.75);
+  border: 1px solid var(--card-border); color: var(--muted);
+}
+.st-pill.now { border-color: var(--gold); background: rgba(245,158,11,0.18); color: #fde68a; font-weight: 700; }
+.bc-row {
+  background: rgba(15,23,42,0.65); border: 1px solid var(--card-border); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 8px;
+}
+.bc-row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.bc-detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(148,163,184,0.2); }
+.bc-row.open .bc-detail { display: block; }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 8px 9px; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
+th { color: var(--muted); font-weight: 600; background: rgba(15,23,42,0.55); white-space: nowrap; }
+
+/* Modal */
+.modal-mask {
+  display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.78); backdrop-filter: blur(6px);
+  z-index: 999; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+  background: #0f172a; border: 1px solid rgba(56,189,248,0.35); border-radius: 16px; padding: 18px;
+}
+.toast {
+  position: fixed; bottom: calc(20px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(80px);
+  background: #1e293b; border: 1px solid rgba(56,189,248,0.45); color: #f8fafc;
+  padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; z-index: 1200;
+  opacity: 0; transition: all .25s; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+details.script-box { margin-top: 10px; background: rgba(15,23,42,0.7); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
+details.script-box summary { cursor: pointer; font-weight: 700; font-size: 13px; color: #7dd3fc; }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">31</div>
+      <div>
+        <h1>2026–2031 个人提升总控台</h1>
+        <small>Mac + iPhone 跨端自动同步 • Google Sheets 8表联动</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <select id="stageSelect" title="当前执行阶段">
+        <option value="第一阶段：CPA攻坚期">第一阶段：CPA攻坚期 (50/15/15/20)</option>
+        <option value="第二阶段：法考衔接期">第二阶段：法考衔接期 (45/20/15/20)</option>
+        <option value="第三阶段：复利跃迁期">第三阶段：复利跃迁期 (0/45/30/25)</option>
+      </select>
+      <select id="weekSelect" title="当前周次"></select>
+      <button class="btn" id="btnOvertime" title="手动开启高压加班裁剪提醒">🔥 高压模式: 关</button>
+      <span class="sync-pill" id="syncBadge"><span class="dot dot-gray" id="syncDot"></span><span id="syncText">未配置云端</span></span>
+      <button class="btn" id="btnPull" title="从 Google Sheets 拉取最新">⬇️ 拉取</button>
+      <button class="btn btn-primary" id="btnSyncConfig">⚙️ 同步配置</button>
+    </div>
+  </header>
+
+  <!-- FALLBACK ALERT BANNER -->
+  <section class="fallback-banner" id="fallbackBanner">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <strong style="color:#fda4af;font-size:13.5px;">🛡️ 防崩盘断档保底序列已激活 — <span id="fallbackReason"></span></strong>
+      <span style="font-size:11px;color:#fcd34d;">80%即满分原则：严禁熬夜补账，按 1→4 顺序降级裁剪</span>
+    </div>
+    <div class="fallback-steps">
+      <div class="fallback-step"><strong>① 先砍辅科刷题</strong><br>节约 2–3h，保主科会计/财管</div>
+      <div class="fallback-step"><strong>② 压缩周中收盘日志</strong><br>改用 1 句语音备忘替代</div>
+      <div class="fallback-step"><strong>③ 薄肌 4 练降为 3 练</strong><br>仅保推 / 拉 / 腿核心分化</div>
+      <div class="fallback-step" style="border-color:rgba(16,185,129,0.5);"><strong>④ 绝不退让底线</strong><br>死守晨间 2h 主科 + 23:15 入睡</div>
+    </div>
+  </section>
+
+  <!-- 5 KPI CARDS -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label"><span>综合加权达成率</span><span class="badge b-gray" id="kpiTotalBadge">待启航</span></div>
+      <div class="kpi-val" id="kpiTotalVal">—</div>
+      <div class="kpi-sub" id="kpiTotalSub">80% 即满分 • 当前周次</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>考证有效学时</span><span class="badge b-gray" id="kpiCertBadge">0%</span></div>
+      <div class="kpi-val" id="kpiCertVal">0.0h</div>
+      <div class="kpi-sub">基准 52h / 80%线 41.6h</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>播音24周与晨间日课</span><span class="badge b-gray" id="kpiBcBadge">0/24周</span></div>
+      <div class="kpi-val" id="kpiBcVal">0/5天</div>
+      <button class="btn quick-toggle" id="btnQuickMorning">🎙️ 今日 06:20 播音打卡</button>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>薄肌训练 & 睡眠底线</span><span class="badge b-gray" id="kpiBodyBadge">待录</span></div>
+      <div class="kpi-val" id="kpiBodyVal">0/4练</div>
+      <div class="kpi-sub" id="kpiBodySub">23:15入睡 0/6天 • 体重 —</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>连续日记 (Streak)</span><span class="badge b-gray" id="kpiStreakBadge">零基启航</span></div>
+      <div class="kpi-val" id="kpiStreakVal">0 天</div>
+      <div class="kpi-sub" id="kpiStreakSub">累计 0 篇 • 睡前 3 分钟</div>
+    </div>
+  </section>
+
+  <!-- DUAL SVG CHARTS (OFFLINE SAFE) -->
+  <section class="charts-row">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">🕸️ 四维达成率雷达图</h2>
+        <span style="font-size:11px;color:var(--muted);" id="radarWeekHint"></span>
+      </div>
+      <div id="radarSvgWrap" style="width:100%;display:flex;justify-content:center;"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">📈 多周演进趋势</h2>
+        <div class="seg-group" id="trendSeg">
+          <button class="seg-btn active" data-mode="score">综合得分</button>
+          <button class="seg-btn" data-mode="hours">考证学时</button>
+          <button class="seg-btn" data-mode="body">体重/腰围</button>
+          <button class="seg-btn" data-mode="nav">实盘净值</button>
+        </div>
+      </div>
+      <div id="trendSvgWrap" style="width:100%;"></div>
+    </div>
+  </section>
+
+  <!-- MAIN NAVIGATION TABS -->
+  <nav class="tabs" id="mainTabs">
+    <button class="tab-btn active" data-tab="journal">📝 每日日记</button>
+    <button class="tab-btn" data-tab="broadcast">🎙️ 播音24周与晨间练声</button>
+    <button class="tab-btn" data-tab="weekly">📊 周度录入与结算</button>
+    <button class="tab-btn" data-tab="schedule">🗓️ 时间骨架与薄肌四练</button>
+    <button class="tab-btn" data-tab="watchlist">🧭 观察池与历史台账</button>
+  </nav>
+
+  <!-- TAB 1: DAILY JOURNAL -->
+  <section class="tab-pane active" id="tab-journal">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🌙 睡前 3 分钟极简录入器</h2>
+          <button class="btn btn-gold" id="btnAggJournal">🔄 汇总本周日记到周结算</button>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field"><label>日期</label><input type="date" id="jDate"></div>
+          <div class="field"><label>所属周次 (自动推导)</label><input type="text" id="jWeekId" readonly></div>
+          <div class="field"><label>当日有效学时 (h)</label><input type="number" step="0.5" min="0" max="16" id="jHours" placeholder="如 6.5"></div>
+          <div class="field"><label>精力评分 (1–5)</label><input type="number" min="1" max="5" id="jEnergy" value="4"></div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>今日状态标签</label>
+          <div class="chip-row" id="jTagRow">
+            <span class="chip chip-tag active" data-val="稳健推进">稳健推进</span>
+            <span class="chip chip-tag" data-val="高能心流">高能心流</span>
+            <span class="chip chip-tag" data-val="复盘校准">复盘校准</span>
+            <span class="chip chip-tag" data-val="略感疲惫">略感疲惫</span>
+            <span class="chip chip-tag" data-val="加班保底">加班保底</span>
+            <span class="chip chip-tag" data-val="休息充电">休息充电</span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>四维核心微打卡（点击点亮）</label>
+          <div class="chip-row" id="jCheckRow">
+            <span class="chip" data-k="cert">📚 晨间06:30考证</span>
+            <span class="chip" data-k="broadcast">🎙️ 晨间06:20播音10m</span>
+            <span class="chip" data-k="financeEn">🌐 午间金融+英文</span>
+            <span class="chip" data-k="log">📈 晚间收盘日志</span>
+            <span class="chip" data-k="workout">💪 薄肌训练</span>
+            <span class="chip" data-k="diet">🥗 手掌饮食与红线</span>
+            <span class="chip" data-k="sleep">😴 23:15前入睡</span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;"><label>1. 今日最大突破 / 高光</label><textarea id="jHighlight" rows="2" placeholder="例：搞懂借贷记账法，独立写出10笔基础业务分录"></textarea></div>
+        <div class="field" style="margin-bottom:8px;"><label>2. 卡点与错题 / 情绪记录</label><textarea id="jObstacle" rows="2" placeholder="例：晚间首小时略有犯困，下次先动手刷题再听课"></textarea></div>
+        <div class="field" style="margin-bottom:8px;"><label>3. 投资三句话收盘观察</label><textarea id="jMarket" rows="2" placeholder="最大变化？驱动逻辑(业绩/估值/情绪)？与预判偏差？"></textarea></div>
+        <div class="field" style="margin-bottom:12px;"><label>4. 明日唯一最重要动作</label><input type="text" id="jTomorrow" placeholder="例：06:20口部操后准时开启会计新章"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnSaveJournal" style="flex:1;justify-content:center;">💾 保存并同步本日日记</button>
+          <button class="btn" id="btnResetJournal">清空表单</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">📜 日记时间轴</h2>
+          <input type="text" id="jSearch" placeholder="搜索日期 / 关键词..." style="width:170px;padding:5px 9px;">
+        </div>
+        <div id="journalList" style="max-height:560px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BROADCASTING 24 WEEKS & MORNING DRILL -->
+  <section class="tab-pane" id="tab-broadcast">
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">⏱️ 晨间 10 分钟基本功跟练计时器 (06:20–06:30)</h2>
+          <span class="badge b-amber" id="timerPhaseBadge">待启动</span>
+        </div>
+        <div class="timer-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div class="timer-clock" id="timerClock">10:00</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-green" id="btnTimerStart">▶ 开始</button>
+              <button class="btn" id="btnTimerPause">⏸ 暂停</button>
+              <button class="btn" id="btnTimerReset">↺ 重置</button>
+            </div>
+          </div>
+          <div class="stage-pills" id="timerStages">
+            <div class="st-pill" data-idx="0">① 声带唤醒<br>0:00–1:00</div>
+            <div class="st-pill" data-idx="1">② 精简口部操<br>1:00–3:30</div>
+            <div class="st-pill" data-idx="2">③ 气息与数枣<br>3:30–5:30</div>
+            <div class="st-pill" data-idx="3">④ 核心绕口令<br>5:30–8:00</div>
+            <div class="st-pill" data-idx="4">⑤ 财经词正音<br>8:00–10:00</div>
+          </div>
+          <div style="font-size:12px;color:#cbd5e1;" id="timerGuide">点击开始，按五段节奏完成 06:20 晨间唤醒（每段切换自动响起轻柔提示音）。</div>
+        </div>
+        <details class="script-box">
+          <summary>📖 展开完整晨间照读文本（口部操 / 数枣 / 4段绕口令 / 财经易错词正音表）</summary>
+          <div style="font-size:12px;margin-top:8px;color:#cbd5e1;display:grid;gap:8px;">
+            <div><strong>① 声带唤醒 (1min)：</strong> 30秒放松气泡音（水烧开均匀冒泡） + 30秒轻鼻腔哼鸣 m—— 找眉心微震。</div>
+            <div><strong>② 六步口部操 (2.5min)：</strong> 喷唇15次 → 咧唇撮唇10组 → 撇绕唇各5圈 → 顶腮各10次 → 刮舌10次 → 绕舌各5圈 → 定型口腔四态（提颧肌、打牙关、挺软腭、松下巴）。</div>
+            <div><strong>③ 胸腹数枣 (2min)：</strong> 叉腰吸气肋骨外扩，发“丝——”≥20秒×2组；一口气读《出东门》：<em>出东门，过大桥，大桥底下一树枣。拿着杆子去打枣，青的多，红的少。一个枣…十个枣；十个枣…一个枣。这是一段绕口令，一口气说完才算好！</em></div>
+            <div><strong>④ 核心绕口令（每日选2段，慢→中→快）：</strong><br>
+              • <em>八百标兵奔北坡，炮兵并排北边跑。炮兵怕把标兵碰，标兵怕碰炮兵炮。</em><br>
+              • <em>四是四，十是十，十四是十四，四十是四十。莫把四字说成十，休将十字说成四。</em><br>
+              • <em>牛郎恋刘娘，刘娘念牛郎。牛郎年年恋刘娘，刘娘年年念牛郎。</em><br>
+              • <em>粉红墙上画凤凰，凤凰画在粉红墙。红凤凰、粉凤凰，红粉凤凰、花凤凰。</em>
+            </div>
+            <div><strong>⑤ 财经投研高频易错词正音：</strong><br>
+              • <strong>声调：</strong>业<strong>绩(jì)</strong>、<strong>剔(tī)</strong>除、<strong>框(kuàng)</strong>架、<strong>萎(wěi)</strong>缩、<strong>潜(qián)</strong>在、<strong>倾(qīng)</strong>销、<strong>质(zhì)</strong>押、降<strong>档(dàng)</strong><br>
+              • <strong>多音：</strong>供<strong>给(jǐ)</strong>、<strong>给(jǐ)</strong>予、债<strong>券(quàn)</strong>、<strong>应(yīng)</strong>收、<strong>削(xuē)</strong>减、软<strong>着(zhuó)</strong>陆、<strong>症(zhēng)</strong>结、拖<strong>累(lěi)</strong>、<strong>校(jiào)</strong>准、利<strong>差(chā)</strong>、<strong>处(chǔ)</strong>置、承<strong>载(zài)</strong>/记<strong>载(zǎi)</strong><br>
+              • <strong>形近：</strong>发<strong>酵(jiào)</strong>、<strong>契(qì)</strong>合、回<strong>溯(sù)</strong>、<strong>掣(chè)</strong>肘、暴<strong>露(lù)</strong>、<strong>翘(qiào)</strong>尾、<strong>熨(yùn)</strong>平、<strong>稽(jī)</strong>核
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🎯 播音本科基线总览</h2>
+          <span class="badge b-green" id="bcSummaryBadge">已完成 0 / 24 周</span>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">已通过验收</div><div class="kpi-val" style="font-size:20px;" id="bcPassedVal">0 周</div></div>
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">累计晨间打卡</div><div class="kpi-val" style="font-size:20px;" id="bcDaysVal">0 天</div></div>
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">最新4维盲听</div><div class="kpi-val" style="font-size:20px;" id="bcAvgVal">—</div></div>
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">普通话模考最高</div><div class="kpi-val" style="font-size:20px;" id="bcPscVal">—</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;">
+          <strong>阶段验收里程碑：</strong><br>
+          • <strong>第一阶段 (W01–W04 郑伟声音课)：</strong>连讲 5 分钟无沙哑酸痛，声音位置靠前。<br>
+          • <strong>第二阶段 (W05–W11 中传普通话语音)：</strong>普测模考 ≥90 分（冲刺一乙 ≥92 分）。<br>
+          • <strong>第三阶段 (W12–W17 中传发声艺术)：</strong>4 维盲听均分 ≥4.0/5，一口气数枣 ≥25 个。<br>
+          • <strong>第四阶段 (W18–W24 中传创作基础)：</strong>10 分钟脱稿投研路演归档，口癖 &lt;1 次/分。
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">📚 24 周通勤听课与练声追踪表（点击展开评分与笔记，修改自动同步 Sheets）</h2>
+        <div class="seg-group" id="bcStageFilter">
+          <button class="seg-btn active" data-stage="ALL">全部24周</button>
+          <button class="seg-btn" data-stage="第一阶段">一阶(W1-4)</button>
+          <button class="seg-btn" data-stage="第二阶段">二阶(W5-11)</button>
+          <button class="seg-btn" data-stage="第三阶段">三阶(W12-17)</button>
+          <button class="seg-btn" data-stage="第四阶段">四阶(W18-24)</button>
+        </div>
+      </div>
+      <div id="bcListWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WEEKLY DATA ENTRY -->
+  <section class="tab-pane" id="tab-weekly">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <div style="font-size:13px;color:var(--muted);">当前编辑周次：<strong style="color:#fff;" id="weeklyEditLabel"></strong>（任意修改 1.2 秒后自动后台同步至 Google Sheets）</div>
+      <button class="btn btn-primary" id="btnForceSaveWeek">⬆️ 立即推送本周到 Sheets</button>
+    </div>
+    <div class="grid-2">
+      <!-- CERT -->
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">📚 一、证书壁垒（CPA → 法考）</h2><span class="badge b-gray" id="scCertBadge">—</span></div>
+        <div class="form-grid">
+          <div class="field"><label>晨间06:30打卡 (目标7天)</label><input type="number" min="0" max="7" id="w_cert_morningDays"></div>
+          <div class="field"><label>周有效学时 h (基准52/线41.6)</label><input type="number" step="0.5" min="0" max="100" id="w_cert_hours"></div>
+          <div class="field"><label>会计推进章数 (目标2.5)</label><input type="number" step="0.5" min="0" id="w_cert_acctChapters"></div>
+          <div class="field"><label>财管推进章数 (目标2)</label><input type="number" step="0.5" min="0" id="w_cert_fmChapters"></div>
+          <div class="field"><label>客观题一刷正确率 % (≥60)</label><input type="number" step="1" min="0" max="100" id="w_cert_accuracy"></div>
+          <div class="field"><label>周五错题周清与测验 (1/0)</label>
+            <select id="w_cert_weeklyClear"><option value="">未填</option><option value="1">1 - 已完成</option><option value="0">0 - 未完成</option></select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px;"><label>重点突破与错题清零备注</label><input type="text" id="w_cert_note" placeholder="如：固定资产折旧分录全部过关"></div>
+      </div>
+
+      <!-- INVEST -->
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">📈 二、投资能力（观察池与实盘）</h2><span class="badge b-gray" id="scInvBadge">—</span></div>
+        <div class="form-grid">
+          <div class="field"><label>午间金融扫盲打卡 (目标5天)</label><input type="number" min="0" max="7" id="w_inv_lunchDays"></div>
+          <div class="field"><label>三句话收盘日志 (目标4次)</label><input type="number" min="0" max="7" id="w_inv_logCount"></div>
+          <div class="field"><label>周日财报/宏观精拆 (目标1篇)</label><input type="number" min="0" max="5" id="w_inv_deepReports"></div>
+          <div class="field"><label>试水实盘仓位 % (红线≤10)</label><input type="number" step="0.5" min="0" max="100" id="w_inv_posPct"></div>
+          <div class="field"><label>实盘账户净值 (起点1.000)</label><input type="number" step="0.001" min="0" id="w_inv_nav"></div>
+        </div>
+        <div class="field" style="margin-top:8px;"><label>CPA 知识交叉验证记录</label><input type="text" id="w_inv_cpaVerify" placeholder="如：用现金流折现和应收账款周转验证龙头财报"></div>
+      </div>
+
+      <!-- LANG -->
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">🎙️ 三、语言与表达（英语 + 播音）</h2><span class="badge b-gray" id="scLangBadge">—</span></div>
+        <div class="form-grid">
+          <div class="field"><label>午间英文财经精读 (目标5篇)</label><input type="number" min="0" max="7" id="w_lang_enReads"></div>
+          <div class="field"><label>高频表达积累数 (目标30个)</label><input type="number" min="0" id="w_lang_enPhrases"></div>
+          <div class="field"><label>每日10min发声日课 (目标5天)</label><input type="number" min="0" max="7" id="w_lang_broadcastDays"></div>
+          <div class="field"><label>散步财经播报跟读 (目标3次)</label><input type="number" min="0" max="7" id="w_lang_walkShadow"></div>
+          <div class="field"><label>脱稿3-5min出镜录屏 (目标1次)</label><input type="number" min="0" max="7" id="w_lang_videoCount"></div>
+          <div class="field"><label>口癖频次 (次/分, 目标&lt;1)</label><input type="number" step="0.1" min="0" id="w_lang_fillerRate"></div>
+          <div class="field"><label>播音4维盲听均分 (满分10)</label><input type="number" step="0.1" min="0" max="10" id="w_lang_blindScore10"></div>
+        </div>
+        <div class="field" style="margin-top:8px;"><label>表达亮点与发声体感复盘</label><input type="text" id="w_lang_note"></div>
+      </div>
+
+      <!-- BODY -->
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">💪 四、身心基建（薄肌与睡眠）</h2><span class="badge b-gray" id="scBodyBadge">—</span></div>
+        <div class="form-grid">
+          <div class="field"><label>薄肌训练完成次 (目标4/保底3)</label><input type="number" min="0" max="7" id="w_body_workouts"></div>
+          <div class="field"><label>手掌饮食达标天 (目标6天)</label><input type="number" min="0" max="7" id="w_body_dietDays"></div>
+          <div class="field"><label>三条红线达标天 (目标6天)</label><input type="number" min="0" max="7" id="w_body_redlineDays"></div>
+          <div class="field"><label>23:15前入睡天 (目标6天)</label><input type="number" min="0" max="7" id="w_body_sleepDays"></div>
+          <div class="field"><label>晨起空腹体重 kg (起点82)</label><input type="number" step="0.1" min="40" max="150" id="w_body_weight"></div>
+          <div class="field"><label>腰围 cm</label><input type="number" step="0.5" min="50" max="140" id="w_body_waist"></div>
+          <div class="field"><label>估算体脂率 % (目标12-15)</label><input type="number" step="0.1" min="5" max="45" id="w_body_bodyFat"></div>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="field"><label>训练分化明细</label><input type="text" id="w_body_splitDetail" placeholder="推 / 拉 / 腿 / 肩背有氧"></div>
+          <div class="field"><label>身心体感与恢复备注</label><input type="text" id="w_body_note"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY REVIEW -->
+    <div class="panel" style="margin-top:12px;">
+      <div class="panel-head"><h2 class="panel-title">🧾 周日晚 22:00 复盘结算三要素（写入「周复盘」工作表）</h2></div>
+      <div class="form-grid">
+        <div class="field"><label>本周最大亮点与突破</label><textarea id="w_rev_highlight" rows="2"></textarea></div>
+        <div class="field"><label>红灯归因与下周唯一纠偏动作</label><textarea id="w_rev_corrective" rows="2"></textarea></div>
+        <div class="field"><label>体感与第4周冷启动校准备注</label><textarea id="w_rev_calibration" rows="2"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SCHEDULE & WORKOUT -->
+  <section class="tab-pane" id="tab-schedule">
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="panel-head"><h2 class="panel-title">🗓️ 每周 52h 脑力 + 薄肌 4 练 + 播音零冲突嵌入时间骨架</h2></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>时段</th><th>周一 / 周三</th><th>周二 / 周四</th><th>周五</th><th>周六</th><th>周日</th></tr></thead>
+          <tbody>
+            <tr><td><strong>06:20–06:30</strong></td><td colspan="5" style="color:#fcd34d;">🎙️ 播音唤醒日课（气泡音 + 6步口部操 + 数枣 + 绕口令 + 财经词正音）</td></tr>
+            <tr><td><strong>06:30–08:30</strong></td><td>考证主科 1.25x 听课+画框架</td><td>考证主科 1.25x 听课+画框架</td><td>考证难点回炉与分录梳理</td><td>考证闭卷默写分录/公式</td><td>考证闭卷默写分录/公式</td></tr>
+            <tr><td><strong>09:00–12:00</strong></td><td>日常工作</td><td>日常工作</td><td>日常工作</td><td>考证整块攻克 1–2 新章</td><td>考证闭卷章节综合测验</td></tr>
+            <tr><td><strong>12:00–13:00</strong></td><td>30m金融扫盲 + 30m英文精读</td><td>30m金融扫盲 + 30m英文精读</td><td>整理本周高频英文表达主线</td><td>午休与弹性放松</td><td>午休与弹性放松</td></tr>
+            <tr><td><strong>13:30–16:30</strong></td><td>日常工作</td><td>日常工作</td><td>日常工作</td><td>刷本章真题 + 电子错题本</td><td>二级市场龙头财报/宏观精拆</td></tr>
+            <tr><td><strong>17:00–18:30</strong></td><td>散步放松 + 播音影子跟读</td><td style="color:#6ee7b7;">💪 薄肌训练①推 / ②拉</td><td>散步跟读 / 弹性社交</td><td style="color:#6ee7b7;">💪 薄肌训练③下肢+核心</td><td style="color:#6ee7b7;">💪 薄肌训练④肩背+坡度快走</td></tr>
+            <tr><td><strong>19:30–22:30</strong></td><td>考证刷题2.5h + 收盘日志0.5h</td><td>辅科听课刷题2.5h + 日志0.5h</td><td>周清错题2h + 复盘与脱稿录屏1h</td><td>(20:00–23:00) 次重点听课刷题</td><td>(20:00–23:00) 下周预习2h + 总控结算1h</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">💪 薄肌一周四练动作卡（慢放2–3s / RPE 7–8）</h2></div>
+        <div style="display:grid;gap:8px;font-size:12.5px;">
+          <div class="journal-item" style="margin:0;"><strong>周二 17:30｜训练① 上肢推（55m）</strong><br>坐姿推胸 4×10-12 • 30°哑铃上斜卧推 3×10-12 • 哑铃侧平举 4×12-15 • 绳索下压 3×12-15</div>
+          <div class="journal-item" style="margin:0;"><strong>周四 17:30｜训练② 上肢拉（55m）</strong><br>宽握高位下拉 4×10-12 • 窄距器械划船 4×10-12 • 绳索面拉 4×15 • 哑铃交替弯举 3×12</div>
+          <div class="journal-item" style="margin:0;"><strong>周六 17:00｜训练③ 下肢+核心（70m）</strong><br>倒蹬机腿举/高脚杯深蹲 4×10-12 • 哑铃罗马尼亚硬拉 4×10-12 • 坐姿腿弯举 3×12-15 • 平板/死虫 3×45-60s</div>
+          <div class="journal-item" style="margin:0;"><strong>周日 17:00｜训练④ 肩背体态+有氧（75m）</strong><br>辅助引体 4×8-10 • 蝴蝶机反向飞鸟 4×12-15 • 坐姿推肩 3×10-12 • 坡度8-10快走20m + 拉伸10m</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">🥗 手掌饮食法则 & 三条红线</h2></div>
+        <div style="font-size:12.5px;display:grid;gap:8px;color:#cbd5e1;">
+          <div>• <strong>蛋白质：</strong>每餐 1.5 掌心瘦肉/鱼虾/鸡蛋/无糖酸奶（练后补 1 份蛋白粉）</div>
+          <div>• <strong>复合主食：</strong>每餐 1 拳头杂粮/燕麦/红薯（训练日可至 1.5 拳头）</div>
+          <div>• <strong>蔬菜纤维：</strong>每餐 2 拳头少油绿叶菜或菌菇</div>
+          <div style="border-top:1px dashed rgba(148,163,184,0.25);padding-top:8px;">
+            <strong style="color:#fda4af;">三条绝对红线：</strong><br>
+            1. 每日饮水 ≥ 2.5L<br>
+            2. 彻底戒掉含糖饮料与精制糕点<br>
+            3. 21:30 后严禁进食夜宵（23:15 准时入睡）
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: WATCHLIST & HISTORY -->
+  <section class="tab-pane" id="tab-watchlist">
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="panel-head">
+        <h2 class="panel-title">🧭 0基础资产观察池（3只ETF + 5家龙头 • 试水仓位红线 ≤10%）</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge b-green" id="wlPosBadge">合计仓位 5.0%</span>
+          <button class="btn btn-primary" id="btnSaveWatchlist">💾 保存观察池到 Sheets</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>类别</th><th>标的简称</th><th>代码</th><th>试水仓位%</th><th>跟踪状态</th><th>最新重点关注指标</th></tr></thead>
+          <tbody id="watchlistBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">📑 12 周结算历史台账与本地备份</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" id="btnExportJson">📤 导出 JSON 备份</button>
+          <label class="btn" style="cursor:pointer;">📥 导入 JSON<input type="file" id="importJsonFile" accept=".json" style="display:none;"></label>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>周次</th><th>日期</th><th>考证</th><th>投资</th><th>语言</th><th>身心</th><th>加权得分</th><th>有效学时</th><th>体重</th><th>状态</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SYNC CONFIG MODAL -->
+<div class="modal-mask" id="syncModal">
+  <div class="modal-card">
+    <div class="panel-head">
+      <h2 class="panel-title">⚙️ Google Sheets 跨端自动同步配置</h2>
+      <button class="btn" id="btnCloseModal">✕ 关闭</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+      填入 Google Apps Script 部署生成的 Web 应用 URL 与个人访问口令，开启后 Mac 与 iPhone 打开自动拉取、修改自动后台推送，地铁断网自动暂存本地队列。
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Apps Script Web App URL (以 /exec 结尾)</label>
+      <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/....../exec">
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>个人访问口令 (与 Code.gs 中 ACCESS_TOKEN 一致，默认 2031GO)</label>
+      <input type="text" id="cfgToken" placeholder="2031GO">
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12.5px;">
+      <input type="checkbox" id="cfgAutoSync" checked style="width:auto;">
+      <label for="cfgAutoSync" style="margin:0;cursor:pointer;">开启无感自动同步（打开/切回前台自动拉取，修改后 1.2 秒自动保存）</label>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-primary" id="btnSaveCfg">💾 保存并测试连接</button>
+      <button class="btn btn-green" id="btnPullNow">⬇️ 立即拉取全表</button>
+      <button class="btn btn-gold" id="btnCopyMagicLink">📲 复制 iPhone 免输入配置链接</button>
+    </div>
+    <div id="cfgStatusMsg" style="font-size:12px;color:#7dd3fc;min-height:18px;"></div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.2);font-size:11.5px;color:var(--muted);">
+      <strong>Mac → iPhone 极速配对技巧：</strong>先在 Mac 填好并测试通过，再点上方「📲 复制 iPhone 免输入配置链接」发给手机微信/隔空投送，用 iPhone Safari 打开即可自动导入配置并「添加到主屏幕」！
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==================== 1. 种子数据（100% 零基纯净，严格对齐 8 标签主表） ==================== */
+  const STAGE_WEIGHTS = {
+    '第一阶段：CPA攻坚期': { cert: 0.50, invest: 0.15, lang: 0.15, body: 0.20 },
+    '第二阶段：法考衔接期': { cert: 0.45, invest: 0.20, lang: 0.15, body: 0.20 },
+    '第三阶段：复利跃迁期': { cert: 0.00, invest: 0.45, lang: 0.30, body: 0.25 }
+  };
+
+  const WEEKS_SEED = [{"weekId": "2026-W50", "dateRange": "12/07-12/13", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2026-W51", "dateRange": "12/14-12/20", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2026-W52", "dateRange": "12/21-12/27", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W01", "dateRange": "12/28-01/03", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W02", "dateRange": "01/04-01/10", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W03", "dateRange": "01/11-01/17", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W04", "dateRange": "01/18-01/24", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W05", "dateRange": "01/25-01/31", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W06", "dateRange": "02/01-02/07", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W07", "dateRange": "02/08-02/14", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W08", "dateRange": "02/15-02/21", "stage": "第一阶段：CPA攻坚期"}, {"weekId": "2027-W09", "dateRange": "02/22-02/28", "stage": "第一阶段：CPA攻坚期"}];
+  const BC_SEED = [{"weekNo": "W01", "stage": "第一阶段：建体感与诊断", "course": "郑伟《怎样让你的声音更有魅力》", "topic": "声音诊断、好声音的底层逻辑、科学呼吸入门", "action": "呼吸寻点：叉腰吸气肋骨外扩；发“丝——”长音≥20秒×5组", "criteria": "录下1分钟未练前「声音基准样本」留档对比", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W02", "stage": "第一阶段：建体感与诊断", "course": "郑伟《怎样让你的声音更有魅力》", "topic": "口腔打开、吐字清晰与共鸣初体验", "action": "口部操定型（喷咧撇绕唇+顶腮绕舌各10次）；打牙关+提颧肌对镜念单音节字", "criteria": "5分钟内无卡顿走完口部操；字头清晰度较W1提升", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W03", "stage": "第一阶段：建体感与诊断", "course": "郑伟《怎样让你的声音更有魅力》", "topic": "重音、停顿、语速与声音抑扬顿挫", "action": "节奏对比练：用“平铺直叙”vs“核心数据加停顿”朗读投资日志3句话", "criteria": "完成3分钟财经观察脱稿录屏，核心数据前有短停顿", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W04", "stage": "第一阶段：建体感与诊断", "course": "郑伟《怎样让你的声音更有魅力》", "topic": "职场汇报、公众演讲与声音保护实战", "action": "用声防疲劳：连续朗读5分钟财经长评，发紧即用半打哈欠降喉位", "criteria": "【阶段验收】连讲5分钟无沙哑酸痛，声音位置明显靠前", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W05", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第1章 语音概说 + 第2章 声母（前两讲）", "action": "声母成阻：双唇音b/p/m与舌尖中音d/t/n/l，区分n/l，慢读《牛郎恋刘娘》3遍", "criteria": "制作个人「方言缺陷清单」，标出2–3组易混声母", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W06", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第2章 声母（后两讲：平翘舌与尖团音）", "action": "平翘舌攻坚：对比z/c/s与zh/ch/sh（资产/支持、财政/裁撤），每日正音5分钟", "criteria": "《四是四，十是十》匀速清晰读完2遍零咬舌", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W07", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第3章 韵母（单韵母、复韵母）", "action": "动程饱满练：四呼训练，防复韵母动程丢音，跟读财经词（交易/收益/回调/汇率）", "criteria": "读20个含复韵母财经词，韵腹拉开、韵尾归位", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W08", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第3章 韵母（前鼻音与后鼻音）", "action": "前后鼻音隔离：对比in/ing、en/eng（金融/景荣、成本/城奔、盈利/引领）", "criteria": "连续朗读30组前后鼻音对比词，正确率≥95%", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W09", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第4章 声调与发音 + 第5章 音节", "action": "调值拉满：五度标记法练四声（55/35/214/51），每日10组四声词（宏观经济等）", "criteria": "单字与双音节词不出现阴平过低或去声降不下来", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W10", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第6章 语流音变（上声/轻声/儿化/一不变调）", "action": "语流顺滑练：挑出“一/不”财经词组，通勤听《经济之声》做延迟半秒影子跟读", "criteria": "录3分钟财经新闻朗读，语流自然无机械崩读感", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W11", "stage": "第二阶段：正音与普通话", "course": "中传《播音主持普通话语音》", "topic": "第7章 普通话水平测试 + 第8章 读音问题", "action": "全真模考冲刺：刷2套普测模拟题，纠错多音字（供给jǐ/债券quàn/契合qì）", "criteria": "【阶段验收】模拟测评≥90分（冲一乙≥92分），高频词零低级失误", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W12", "stage": "第三阶段：发声与归音", "course": "中传《播音主持发声艺术》", "topic": "第1章 概说 + 第2章 吐字方式（上：口腔控制）", "action": "口腔四态：提颧肌/打牙关/挺软腭/松下巴，读《八百标兵奔北坡》声挂前腭", "criteria": "回放检查声音摆脱闷在口腔后部的含混感", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W13", "stage": "第三阶段：发声与归音", "course": "中传《播音主持发声艺术》", "topic": "第2章 吐字方式（下：吐字归音“枣核形”）", "action": "枣核形拆解：字头叼住弹出、字腹拉开立起、字尾弱收到位慢读财经标题", "criteria": "录2分钟财经摘要慢读，具备明显颗粒度与干净收尾", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W14", "stage": "第三阶段：发声与归音", "course": "中传《播音主持发声艺术》", "topic": "第3章 呼吸方式与运用（胸腹联合式呼吸）", "action": "气息三件套：慢吸慢呼数枣25–30个；快吸慢呼偷气练长句；狗喘气30秒/组", "criteria": "播报40字以上财经长难句，逻辑停顿处无声偷气不憋声", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W15", "stage": "第三阶段：发声与归音", "course": "中传《播音主持发声艺术》", "topic": "第4章 发声方式与运用（喉部放松与声带闭合）", "action": "气泡音与哼鸣：30秒气泡音按摩声带+轻哼鸣m找眉心震动，过渡至中声区", "criteria": "录3分钟评述，音色干净通透，无漏气虚声或挤卡声", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W16", "stage": "第三阶段：发声与归音", "course": "中传《播音主持发声艺术》", "topic": "第5章 共鸣方式与调节（口腔为主、胸腔为辅）", "action": "胸腔共鸣加厚：发a/o低沉长音手按胸口找震动，用中低音区沉稳读央行决议", "criteria": "对比W1样本，声音厚度、沉稳度与专业质感明显跨越", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W17", "stage": "第三阶段：发声与归音", "course": "中传《播音主持发声艺术》", "topic": "第6章 情声气结合（弹性用声）", "action": "声音色彩切换：同一周复盘用“客观数据陈述”与“风险警惕提示”双气声演绎", "criteria": "【阶段验收】4维盲听均≥4.0分，一口气数枣≥25个不虚", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W18", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "正确创作道路与「备稿六步」", "action": "备稿标符号：选500字财经评论，3分钟内划层次、找主题、定基调、标重点再读", "criteria": "朗读能清晰听出起承转合，不再一个调子平读到底", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W19", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "内部技巧①②：情景再现与内在语", "action": "潜台词挖掘：读财报异常点时脑补潜台词，带动眼神与语气自然变化", "criteria": "录屏回看眼神有思考交流感，不呆板盯提词器", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W20", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "内部技巧③：对象感（镜头交流）", "action": "一对一模拟：镜头上方贴便利贴当投资同行娓娓道来，严禁端腔拿调", "criteria": "3分钟脱稿录屏自然真诚且具专业权威，无播音腔感", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W21", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "外部技巧①：停连（区分逻辑层次）", "action": "长句切块练：用落停/扬停/直连/曲连处理财经复合长句，纯听即懂因果转折", "criteria": "录纯音频复盘，回听测试能否一遍听清全部逻辑链", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W22", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "外部技巧②：重音（主次分明）", "action": "克制重音法：每句仅给1–2个核心关键词加重（强弱快慢虚实），不靠吼", "criteria": "标出稿件重音后录屏，核心数据与核心判断一耳抓取", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W23", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "外部技巧③④：语气与节奏（张弛有度）", "action": "语速变速练：引入中速、背景略快、结论风险放慢压实，用沉默替代嗯/啊", "criteria": "口癖统计≤1次/分钟，留白替代口癖", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}, {"weekNo": "W24", "stage": "第四阶段：创作与镜头实战", "course": "中传《播音主持创作基础》", "topic": "综合毕业演练：10分钟主题财经脱稿路演", "action": "全真路演归档：整合龙头公司财报，仅看5行提纲，完整出镜脱稿演说10分钟", "criteria": "【终极验收】普通话一乙(≥92)+10分钟路演归档+口癖<1次/分", "lessonDone": false, "checkPassed": false, "morningDays": "", "breath": "", "articulation": "", "rhythm": "", "presence": "", "fillerRate": "", "pscScore": "", "note": ""}];
+  const WL_SEED = [{"idx": 1, "category": "指数ETF", "name": "沪深300ETF", "code": "510300.SH", "thesis": "A股核心资产底仓，涵盖各行业核心龙头，流动性充裕", "posPct": 2.0, "focusMetric": "跟踪误差、成分股盈利周期、PE历史估值分位数", "status": "重点跟踪"}, {"idx": 2, "category": "指数ETF", "name": "纳指100ETF", "code": "513100.SH", "thesis": "全球头部科技创新核心Beta，跨市场对冲宏观波动", "posPct": 2.0, "focusMetric": "美股Big Tech资本开支、AI商业变现、美联储利率政策", "status": "重点跟踪"}, {"idx": 3, "category": "固收ETF", "name": "国债ETF", "code": "511010.SH", "thesis": "资金防御与流动性蓄水池，低波动与避险压舱石", "posPct": 1.0, "focusMetric": "10年期国债收益率变动、央行公开市场操作与流动性", "status": "底仓配置"}, {"idx": 4, "category": "消费龙头", "name": "贵州茅台", "code": "600519.SH", "thesis": "顶尖ROE、强确定性自由现金流、深厚品牌护城河与定价权", "posPct": 0.0, "focusMetric": "飞天批价稳定性、预收款与合同负债变动、分红率", "status": "跟踪观察"}, {"idx": 5, "category": "制造龙头", "name": "美的集团", "code": "000333.SZ", "thesis": "卓越数字化运营效率、全球化出海布局、持续高股息回报", "posPct": 0.0, "focusMetric": "海外收入占比、毛利率变动、存货周转与渠道库存", "status": "跟踪观察"}, {"idx": 6, "category": "互联龙头", "name": "腾讯控股", "code": "00700.HK", "thesis": "平台级网络效应垄断优势、充沛自由现金流、高额回购支撑", "posPct": 0.0, "focusMetric": "视频号广告变现、游戏海外流水、千亿回购注销进度", "status": "跟踪观察"}, {"idx": 7, "category": "新能龙头", "name": "宁德时代", "code": "300750.SZ", "thesis": "全球动力电池全产业链技术壁垒、规模成本效应与全球出海", "posPct": 0.0, "focusMetric": "单位毛利波动、全球市占率、海外基地投产进度", "status": "跟踪观察"}, {"idx": 8, "category": "公用龙头", "name": "长江电力", "code": "600900.SH", "thesis": "特许经营水电资产、现金流如印钞机、高确定性分红防御", "posPct": 0.0, "focusMetric": "汛期来水情况、装机容量梯级调度、折旧年限与股息率", "status": "跟踪观察"}];
+
+  function makeEmptyWeek(w) {
+    return {
+      weekId: w.weekId,
+      dateRange: w.dateRange,
+      stage: w.stage || '第一阶段：CPA攻坚期',
+      cert: { morningDays: '', hours: '', acctChapters: '', fmChapters: '', accuracy: '', weeklyClear: '', note: '' },
+      invest: { lunchDays: '', logCount: '', deepReports: '', cpaVerify: '', posPct: '', nav: '' },
+      lang: { enReads: '', enPhrases: '', broadcastDays: '', walkShadow: '', videoCount: '', fillerRate: '', blindScore10: '', note: '' },
+      body: { workouts: '', splitDetail: '', dietDays: '', redlineDays: '', sleepDays: '', weight: '', waist: '', bodyFat: '', note: '' },
+      review: { highlight: '', corrective: '', calibration: '' }
+    };
+  }
+
+  const LS_STATE = 'pg_dashboard_state_v3';
+  const LS_CFG = 'pg_sync_cfg_v3';
+  const LS_QUEUE = 'pg_offline_queue_v3';
+
+  let state = loadState();
+  let cfg = loadCfg();
+  let offlineQueue = loadQueue();
+  let currentWeekId = '2026-W51';
+  let overtimeMode = false;
+  let trendMode = 'score';
+  let bcFilter = 'ALL';
+  let lastPullTs = 0;
+  const openBcWeeks = new Set();
+  const debounceTimers = {};
+
+  function defaultState() {
+    return {
+      stage: '第一阶段：CPA攻坚期',
+      weeks: WEEKS_SEED.map(makeEmptyWeek),
+      journals: [],
+      broadcasting: JSON.parse(JSON.stringify(BC_SEED)),
+      watchlist: JSON.parse(JSON.stringify(WL_SEED))
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_STATE);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const base = defaultState();
+      return {
+        stage: parsed.stage || base.stage,
+        weeks: (parsed.weeks && parsed.weeks.length) ? parsed.weeks : base.weeks,
+        journals: Array.isArray(parsed.journals) ? parsed.journals : [],
+        broadcasting: (parsed.broadcasting && parsed.broadcasting.length === 24) ? parsed.broadcasting : base.broadcasting,
+        watchlist: (parsed.watchlist && parsed.watchlist.length) ? parsed.watchlist : base.watchlist
+      };
+    } catch (_) { return defaultState(); }
+  }
+  function saveStateLocal() { localStorage.setItem(LS_STATE, JSON.stringify(state)); }
+  function loadCfg() {
+    try { return Object.assign({ url: '', token: '2031GO', autoSync: true }, JSON.parse(localStorage.getItem(LS_CFG) || '{}')); }
+    catch (_) { return { url: '', token: '2031GO', autoSync: true }; }
+  }
+  function saveCfgLocal() { localStorage.setItem(LS_CFG, JSON.stringify(cfg)); }
+  function loadQueue() {
+    try { return JSON.parse(localStorage.getItem(LS_QUEUE) || '[]'); } catch (_) { return []; }
+  }
+  function saveQueueLocal() { localStorage.setItem(LS_QUEUE, JSON.stringify(offlineQueue)); }
+
+  /* ==================== 2. PWA 图标与 Manifest + 魔法配置链接解析 ==================== */
+  function initPwaAssets() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 180, 180);
+      g.addColorStop(0, '#0b1120'); g.addColorStop(1, '#1e3a5f');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 180, 180);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(90, 90, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 58px -apple-system, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('31', 90, 94);
+      const pngUrl = c.toDataURL('image/png');
+      document.getElementById('appleTouchIcon').href = pngUrl;
+      const manifest = {
+        name: '2026–2031 个人提升总控台',
+        short_name: '个人总控台',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#0b1120',
+        theme_color: '#0b1120',
+        icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwaManifest').href = URL.createObjectURL(blob);
+    } catch (_) {}
+  }
+
+  function checkMagicConfigHash() {
+    const h = location.hash || '';
+    if (h.startsWith('#cfg=')) {
+      try {
+        const b64 = decodeURIComponent(h.slice(5));
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (decoded && decoded.url) {
+          cfg.url = decoded.url.trim();
+          cfg.token = (decoded.token || '2031GO').trim();
+          cfg.autoSync = true;
+          saveCfgLocal();
+          history.replaceState(null, '', location.pathname + location.search);
+          showToast('✅ 已自动导入云端同步配置！正在拉取数据...');
+        }
+      } catch (e) { console.warn('Invalid cfg hash', e); }
+    }
+  }
+
+  /* ==================== 3. 核心打分与工具函数 ==================== */
+  const $ = id => document.getElementById(id);
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  function numVal(v) { return (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v); }
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function weekdayCn(dateStr) {
+    const names = ['周日','周一','周二','周三','周四','周五','周六'];
+    const p = dateStr.split('-').map(Number);
+    if (p.length !== 3) return '';
+    return names[new Date(p[0], p[1] - 1, p[2]).getDay()];
+  }
+  function deriveWeekId(dateStr) {
+    const p = dateStr.split('-').map(Number);
+    if (p.length !== 3) return currentWeekId;
+    const target = new Date(p[0], p[1] - 1, p[2]).getTime();
+    // 优先精准匹配主表 12 周日期区间（解决 2026-12-28~2027-01-03 归属 2027-W01 的跨年偏差）
+    for (const w of state.weeks) {
+      const m = String(w.dateRange || '').match(/^(\d{2})\/(\d{2})-(\d{2})\/(\d{2})$/);
+      const wy = Number(String(w.weekId || '').slice(0, 4));
+      if (!m || !wy) continue;
+      const sm = Number(m[1]), sd = Number(m[2]), em = Number(m[3]), ed = Number(m[4]);
+      const sy = (sm === 12 && em === 1) ? wy - 1 : wy;
+      const ey = wy;
+      const tStart = new Date(sy, sm - 1, sd).getTime();
+      const tEnd = new Date(ey, em - 1, ed).getTime();
+      if (target >= tStart && target <= tEnd) return w.weekId;
+    }
+    const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const wk = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return d.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
+  }
+
+  function hasAnyData(obj) {
+    if (!obj) return false;
+    return Object.keys(obj).some(k => k !== 'note' && k !== 'splitDetail' && k !== 'cpaVerify' && obj[k] !== '' && obj[k] !== null && obj[k] !== undefined);
+  }
+
+  function calcScores(w) {
+    const weights = STAGE_WEIGHTS[state.stage] || STAGE_WEIGHTS['第一阶段：CPA攻坚期'];
+    let cert = null, invest = null, lang = null, body = null;
+
+    if (hasAnyData(w.cert)) {
+      const m = numVal(w.cert.morningDays) || 0;
+      const h = numVal(w.cert.hours) || 0;
+      const ch = (numVal(w.cert.acctChapters) || 0) + (numVal(w.cert.fmChapters) || 0);
+      const acc = numVal(w.cert.accuracy) || 0;
+      const clr = Number(w.cert.weeklyClear) === 1 ? 1 : 0;
+      cert = Math.round((clamp01(m / 7) * 0.25 + clamp01(h / 52) * 0.40 + clamp01(ch / 4.5) * 0.15 + clamp01(acc / 60) * 0.10 + clr * 0.10) * 1000) / 10;
+    }
+    if (hasAnyData(w.invest)) {
+      const l = numVal(w.invest.lunchDays) || 0;
+      const lg = numVal(w.invest.logCount) || 0;
+      const dr = numVal(w.invest.deepReports) || 0;
+      invest = Math.round((clamp01(l / 5) * 0.30 + clamp01(lg / 4) * 0.35 + clamp01(dr / 1) * 0.35) * 1000) / 10;
+    }
+    if (hasAnyData(w.lang)) {
+      const er = numVal(w.lang.enReads) || 0;
+      const ep = numVal(w.lang.enPhrases) || 0;
+      const bd = numVal(w.lang.broadcastDays) || 0;
+      const ws = numVal(w.lang.walkShadow) || 0;
+      const vc = numVal(w.lang.videoCount) || 0;
+      lang = Math.round((clamp01(er / 5) * 0.25 + clamp01(ep / 30) * 0.15 + clamp01(bd / 5) * 0.25 + clamp01(ws / 3) * 0.15 + clamp01(vc / 1) * 0.20) * 1000) / 10;
+    }
+    if (hasAnyData(w.body)) {
+      const wo = numVal(w.body.workouts) || 0;
+      const dd = numVal(w.body.dietDays) || 0;
+      const rd = numVal(w.body.redlineDays) || 0;
+      const sd = numVal(w.body.sleepDays) || 0;
+      body = Math.round((clamp01(wo / 4) * 0.35 + clamp01(dd / 6) * 0.20 + clamp01(rd / 6) * 0.20 + clamp01(sd / 6) * 0.25) * 1000) / 10;
+    }
+
+    const any = (cert !== null || invest !== null || lang !== null || body !== null);
+    let total = null;
+    if (any) {
+      total = Math.round(((cert || 0) * weights.cert + (invest || 0) * weights.invest + (lang || 0) * weights.lang + (body || 0) * weights.body) * 10) / 10;
+    }
+    return { cert, invest, lang, body, total };
+  }
+
+  function getWeek(weekId) {
+    let w = state.weeks.find(x => x.weekId === weekId);
+    if (!w) {
+      w = makeEmptyWeek({ weekId, dateRange: '', stage: state.stage });
+      state.weeks.push(w);
+    }
+    return w;
+  }
+
+  /* ==================== 4. Google Sheets 双向自动同步引擎 ==================== */
+  function setSyncUI(status, text) {
+    const dot = $('syncDot');
+    dot.className = 'dot ' + (status === 'ok' ? 'dot-green' : status === 'busy' ? 'dot-amber' : status === 'err' ? 'dot-red' : 'dot-gray');
+    $('syncText').textContent = text;
+  }
+
+  async function parseGasResponse(res) {
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      if (text.indexOf('accounts.google.com') >= 0 || text.indexOf('<html') >= 0 || text.indexOf('<!DOCTYPE') >= 0) {
+        throw new Error('Google 返回了登录页而非数据：请确认 Apps Script 部署权限为「任何人」，且粘贴的是以 /exec 结尾的新部署 URL');
+      }
+      throw new Error('云端响应格式异常：' + text.slice(0, 80));
+    }
+    if (!data.ok) throw new Error(data.error || '云端返回错误');
+    return data;
+  }
+
+  async function apiGet(action) {
+    if (!cfg.url) throw new Error('未配置 Web App URL');
+    const sep = cfg.url.indexOf('?') >= 0 ? '&' : '?';
+    const url = `${cfg.url}${sep}action=${encodeURIComponent(action)}&token=${encodeURIComponent(cfg.token || '')}&_t=${Date.now()}`;
+    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+    return await parseGasResponse(res);
+  }
+
+  async function apiPost(action, payload) {
+    if (!cfg.url) throw new Error('未配置 Web App URL');
+    const res = await fetch(cfg.url, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, token: cfg.token || '', payload })
+    });
+    return await parseGasResponse(res);
+  }
+
+  function enqueueOrSync(action, payload, key) {
+    saveStateLocal();
+    if (!cfg.url || !cfg.autoSync) return;
+    const debKey = key || action;
+    clearTimeout(debounceTimers[debKey]);
+    setSyncUI('busy', '待同步...');
+    debounceTimers[debKey] = setTimeout(() => pushItem(action, payload), 1200);
+  }
+
+  async function pushItem(action, payload) {
+    if (!cfg.url) return;
+    setSyncUI('busy', '同步中...');
+    try {
+      await apiPost(action, payload);
+      const t = new Date().toTimeString().slice(0, 5);
+      setSyncUI('ok', '已同步 ' + t);
+      if (offlineQueue.length) flushQueue();
+    } catch (err) {
+      offlineQueue = offlineQueue.filter(q => !(q.action === action && JSON.stringify(q.idKey) === JSON.stringify(payload.weekId || payload.date || payload.weekNo || 'global')));
+      offlineQueue.push({ action, payload, idKey: payload.weekId || payload.date || payload.weekNo || 'global', ts: Date.now() });
+      saveQueueLocal();
+      setSyncUI('err', '离线暂存 ' + offlineQueue.length + ' 条');
+      console.warn('Sync queued offline:', err);
+    }
+  }
+
+  async function flushQueue() {
+    if (!cfg.url || !offlineQueue.length) return;
+    setSyncUI('busy', '补传队列(' + offlineQueue.length + ')...');
+    const remain = [];
+    for (const item of offlineQueue) {
+      try { await apiPost(item.action, item.payload); }
+      catch (_) { remain.push(item); }
+    }
+    offlineQueue = remain;
+    saveQueueLocal();
+    if (!remain.length) {
+      setSyncUI('ok', '已补传 ' + new Date().toTimeString().slice(0, 5));
+      showToast('✅ 离线暂存数据已全部同步至 Google Sheets');
+    } else {
+      setSyncUI('err', '离线暂存 ' + remain.length + ' 条');
+    }
+  }
+
+  async function pullFromCloud(silent) {
+    if (!cfg.url) {
+      if (!silent) showToast('请先点击「⚙️ 同步配置」绑定 Google Sheets');
+      return;
+    }
+    if (offlineQueue.length) await flushQueue();
+    setSyncUI('busy', '拉取中...');
+    try {
+      const res = await apiGet('getAll');
+      const d = res.data || {};
+      if (d.stage) state.stage = d.stage;
+      if (Array.isArray(d.weeks) && d.weeks.length) {
+        state.weeks = d.weeks;
+      }
+      if (Array.isArray(d.journals)) state.journals = d.journals;
+      if (Array.isArray(d.broadcasting) && d.broadcasting.length) state.broadcasting = d.broadcasting;
+      if (Array.isArray(d.watchlist) && d.watchlist.length) state.watchlist = d.watchlist;
+      saveStateLocal();
+      lastPullTs = Date.now();
+      renderAll();
+      setSyncUI('ok', '已同步 ' + new Date().toTimeString().slice(0, 5));
+      if (!silent) showToast('⬇️ 已从 Google Sheets 同步最新数据');
+    } catch (err) {
+      setSyncUI('err', '同步失败');
+      if (!silent) showToast('❌ 拉取失败：' + err.message);
+    }
+  }
+
+  /* ==================== 5. 渲染各模块与 SVG 图表 ==================== */
+  function renderAll() {
+    renderTopSelectors();
+    renderKPIsAndFallback();
+    renderRadarSvg();
+    renderTrendSvg();
+    renderJournalList();
+    renderBroadcasting();
+    renderWeeklyForm();
+    renderWatchlist();
+    renderHistoryTable();
+  }
+
+  function renderTopSelectors() {
+    $('stageSelect').value = state.stage;
+    const sel = $('weekSelect');
+    const prev = currentWeekId;
+    sel.innerHTML = state.weeks.map(w => `<option value="${w.weekId}">${w.weekId} (${w.dateRange || ''})</option>`).join('');
+    if (state.weeks.some(w => w.weekId === prev)) sel.value = prev;
+    else { currentWeekId = state.weeks[1]?.weekId || state.weeks[0]?.weekId; sel.value = currentWeekId; }
+  }
+
+  function calcJournalStreak() {
+    if (!state.journals.length) return 0;
+    const dates = new Set(state.journals.map(j => j.date));
+    let cur = new Date();
+    let streak = 0;
+    // 若今天还没记，从昨天起算连续天数
+    const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (!dates.has(fmt(cur))) cur.setDate(cur.getDate() - 1);
+    while (dates.has(fmt(cur))) {
+      streak++;
+      cur.setDate(cur.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function renderKPIsAndFallback() {
+    const w = getWeek(currentWeekId);
+    const sc = calcScores(w);
+    const badgeClass = v => v === null ? 'b-gray' : v >= 80 ? 'b-green' : v >= 65 ? 'b-amber' : 'b-red';
+
+    // KPI 1: Total
+    $('kpiTotalVal').textContent = sc.total === null ? '待启航' : sc.total.toFixed(1) + '%';
+    $('kpiTotalBadge').className = 'badge ' + badgeClass(sc.total);
+    $('kpiTotalBadge').textContent = sc.total === null ? '待启航' : sc.total >= 80 ? '🟢 满分通关' : sc.total >= 65 ? '🟡 预警黄灯' : '🔴 触发保底';
+    $('kpiTotalSub').textContent = `80%即满分 • ${w.weekId}`;
+
+    // KPI 2: Cert Hours
+    const hrs = numVal(w.cert.hours) || 0;
+    $('kpiCertVal').textContent = hrs.toFixed(1) + 'h';
+    $('kpiCertBadge').className = 'badge ' + badgeClass(sc.cert);
+    $('kpiCertBadge').textContent = sc.cert === null ? '待录' : sc.cert.toFixed(0) + '%';
+
+    // KPI 3: Broadcasting
+    const bcDone = state.broadcasting.filter(b => b.lessonDone).length;
+    const bcDays = numVal(w.lang.broadcastDays) || 0;
+    $('kpiBcVal').textContent = `${bcDays}/5天`;
+    $('kpiBcBadge').className = 'badge ' + (bcDone > 0 ? 'b-green' : 'b-gray');
+    $('kpiBcBadge').textContent = `${bcDone}/24周`;
+    const todayJ = state.journals.find(j => j.date === todayStr());
+    const morningDone = !!(todayJ && todayJ.checks && todayJ.checks.broadcast);
+    const btnM = $('btnQuickMorning');
+    btnM.className = 'btn quick-toggle ' + (morningDone ? 'btn-green' : 'btn-gold');
+    btnM.textContent = morningDone ? '✅ 今日 06:20 播音已打卡' : '🎙️ 今日 06:20 播音打卡';
+
+    // KPI 4: Body
+    const wo = numVal(w.body.workouts) || 0;
+    const sl = numVal(w.body.sleepDays) || 0;
+    const wt = numVal(w.body.weight);
+    $('kpiBodyVal').textContent = `${wo}/4练`;
+    $('kpiBodyBadge').className = 'badge ' + badgeClass(sc.body);
+    $('kpiBodyBadge').textContent = sc.body === null ? '待录' : sc.body.toFixed(0) + '%';
+    $('kpiBodySub').textContent = `23:15入睡 ${sl}/6天 • 体重 ${wt !== null ? wt + 'kg' : '—'}`;
+
+    // KPI 5: Streak
+    const streak = calcJournalStreak();
+    $('kpiStreakVal').textContent = `${streak} 天`;
+    $('kpiStreakBadge').className = 'badge ' + (streak >= 3 ? 'b-green' : streak > 0 ? 'b-amber' : 'b-gray');
+    $('kpiStreakBadge').textContent = streak > 0 ? '持续连击' : '零基启航';
+    $('kpiStreakSub').textContent = `累计 ${state.journals.length} 篇日记 • 睡前3分钟`;
+
+    // Fallback Trigger
+    const reasons = [];
+    if (overtimeMode) reasons.push('手动开启高压加班模式');
+    if (sc.total !== null && sc.total < 80) reasons.push(`综合得分 ${sc.total}% < 80%`);
+    if (w.cert.hours !== '' && hrs < 41.6) reasons.push(`考证学时 ${hrs}h < 41.6h`);
+    if (w.body.sleepDays !== '' && sl < 5) reasons.push(`23:15入睡仅 ${sl}天 < 5天`);
+    if (numVal(w.invest.posPct) > 10) reasons.push(`试水仓位 ${w.invest.posPct}% 超过 10% 红线`);
+    $('fallbackReason').textContent = reasons.join(' ｜ ');
+    $('fallbackBanner').classList.toggle('show', reasons.length > 0);
+  }
+
+  function renderRadarSvg() {
+    const w = getWeek(currentWeekId);
+    const sc = calcScores(w);
+    $('radarWeekHint').textContent = `${w.weekId} (${w.dateRange})`;
+    const vals = [sc.cert || 0, sc.invest || 0, sc.lang || 0, sc.body || 0];
+    const labels = ['证书壁垒', '投资能力', '语言与表达', '身心基建'];
+    const cx = 150, cy = 120, R = 82;
+    const angles = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+
+    const pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    let rings = '';
+    [0.25, 0.5, 0.75, 0.8, 1].forEach(f => {
+      const poly = angles.map(a => pt(R * f, a)).join(' ');
+      const is80 = f === 0.8;
+      rings += `<polygon points="${poly}" fill="none" stroke="${is80 ? 'rgba(245,158,11,0.55)' : 'rgba(148,163,184,0.18)'}" stroke-dasharray="${is80 ? '4,3' : ''}" stroke-width="${is80 ? 1.5 : 1}"/>`;
+    });
+    const axes = angles.map(a => `<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(a)).toFixed(1)}" y2="${(cy+R*Math.sin(a)).toFixed(1)}" stroke="rgba(148,163,184,0.2)"/>`).join('');
+    const dataPoly = vals.map((v, i) => pt(R * Math.min(v, 100) / 100, angles[i])).join(' ');
+    const dots = vals.map((v, i) => {
+      const x = (cx + R * Math.min(v, 100) / 100 * Math.cos(angles[i])).toFixed(1);
+      const y = (cy + R * Math.min(v, 100) / 100 * Math.sin(angles[i])).toFixed(1);
+      return `<circle cx="${x}" cy="${y}" r="4" fill="#38bdf8" stroke="#0b1120" stroke-width="1.5"/>`;
+    }).join('');
+    const lblCoords = [
+      { x: cx, y: 20, anchor: 'middle' },
+      { x: cx + R + 12, y: cy + 4, anchor: 'start' },
+      { x: cx, y: cy + R + 22, anchor: 'middle' },
+      { x: cx - R - 12, y: cy + 4, anchor: 'end' }
+    ];
+    const lblSvg = labels.map((l, i) => `<text x="${lblCoords[i].x}" y="${lblCoords[i].y}" text-anchor="${lblCoords[i].anchor}" fill="#cbd5e1" font-size="11" font-weight="600">${l} ${vals[i] ? vals[i].toFixed(0)+'%' : '—'}</text>`).join('');
+
+    $('radarSvgWrap').innerHTML = `
+      <svg viewBox="0 0 300 245" style="width:100%;max-width:340px;height:220px;">
+        ${rings}${axes}
+        <polygon points="${dataPoly}" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2"/>
+        ${dots}${lblSvg}
+        <text x="150" y="240" text-anchor="middle" fill="#f59e0b" font-size="10">虚线环 = 80% 满分通关基准线</text>
+      </svg>`;
+  }
+
+  function renderTrendSvg() {
+    const W = 520, H = 215, padL = 38, padR = 16, padT = 18, padB = 30;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const weeks = state.weeks.slice(0, 12);
+    const xs = weeks.map((_, i) => padL + (weeks.length > 1 ? (i * plotW / (weeks.length - 1)) : plotW / 2));
+
+    let series = [];
+    let minY = 0, maxY = 100, refLine = null, refLabel = '';
+    if (trendMode === 'score') {
+      series = [{ color: '#38bdf8', name: '加权得分%', vals: weeks.map(w => calcScores(w).total) }];
+      minY = 0; maxY = 100; refLine = 80; refLabel = '80%满分线';
+    } else if (trendMode === 'hours') {
+      series = [{ color: '#a78bfa', name: '周学时h', vals: weeks.map(w => numVal(w.cert.hours)) }];
+      minY = 0; maxY = 65; refLine = 41.6; refLabel = '41.6h保底';
+    } else if (trendMode === 'body') {
+      series = [
+        { color: '#10b981', name: '体重kg', vals: weeks.map(w => numVal(w.body.weight)) },
+        { color: '#f59e0b', name: '腰围cm', vals: weeks.map(w => numVal(w.body.waist)) }
+      ];
+      minY = 68; maxY = 96; refLine = 74; refLabel = '74kg目标';
+    } else {
+      series = [{ color: '#f59e0b', name: '实盘净值', vals: weeks.map(w => numVal(w.invest.nav)) }];
+      minY = 0.85; maxY = 1.25; refLine = 1.0; refLabel = '1.00基准';
+    }
+
+    const yPos = v => padT + plotH - ((v - minY) / (maxY - minY || 1)) * plotH;
+    let grid = '';
+    for (let k = 0; k <= 4; k++) {
+      const val = minY + (maxY - minY) * k / 4;
+      const y = yPos(val);
+      grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.12)"/>`;
+      grid += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9.5">${trendMode==='nav'?val.toFixed(2):Math.round(val)}</text>`;
+    }
+    let refSvg = '';
+    if (refLine !== null) {
+      const ry = yPos(refLine);
+      refSvg = `<line x1="${padL}" y1="${ry.toFixed(1)}" x2="${W-padR}" y2="${ry.toFixed(1)}" stroke="rgba(245,158,11,0.55)" stroke-dasharray="4,3"/>
+                <text x="${W-padR}" y="${(ry-4).toFixed(1)}" text-anchor="end" fill="#f59e0b" font-size="9.5">${refLabel}</text>`;
+    }
+
+    let linesSvg = '';
+    let hasPoint = false;
+    series.forEach(s => {
+      const pts = [];
+      s.vals.forEach((v, i) => {
+        if (v !== null) {
+          hasPoint = true;
+          const x = xs[i], y = yPos(Math.max(minY, Math.min(maxY, v)));
+          pts.push([x, y, v]);
+        }
+      });
+      if (pts.length > 1) {
+        linesSvg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" points="${pts.map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`;
+      }
+      pts.forEach(p => {
+        linesSvg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.8" fill="${s.color}" stroke="#0b1120" stroke-width="1.2"><title>${s.name}: ${p[2]}</title></circle>`;
+      });
+    });
+
+    const xLbls = weeks.map((w, i) => `<text x="${xs[i].toFixed(1)}" y="${H-10}" text-anchor="middle" fill="${w.weekId===currentWeekId?'#38bdf8':'#64748b'}" font-size="9.5" font-weight="${w.weekId===currentWeekId?'700':'400'}">${w.weekId.slice(5)}</text>`).join('');
+    const emptyNote = hasPoint ? '' : `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#64748b" font-size="12">零基待启航 — 录入首周数据后自动绘制演进曲线</text>`;
+
+    $('trendSvgWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:220px;">${grid}${refSvg}${linesSvg}${xLbls}${emptyNote}</svg>`;
+  }
+
+  /* ==================== 6. 每日日记模块 ==================== */
+  function initJournalForm(dateStr) {
+    const d = dateStr || todayStr();
+    $('jDate').value = d;
+    $('jWeekId').value = deriveWeekId(d);
+    const existing = state.journals.find(j => j.date === d);
+    if (existing) {
+      $('jHours').value = existing.hours;
+      $('jEnergy').value = existing.energy || 4;
+      $('jHighlight').value = existing.highlight || '';
+      $('jObstacle').value = existing.obstacle || '';
+      $('jMarket').value = existing.marketNote || '';
+      $('jTomorrow').value = existing.tomorrowAction || '';
+      document.querySelectorAll('#jTagRow .chip-tag').forEach(el => el.classList.toggle('active', el.dataset.val === existing.tag));
+      document.querySelectorAll('#jCheckRow .chip').forEach(el => el.classList.toggle('active', !!(existing.checks && existing.checks[el.dataset.k])));
+    } else {
+      $('jHours').value = '';
+      $('jEnergy').value = 4;
+      $('jHighlight').value = '';
+      $('jObstacle').value = '';
+      $('jMarket').value = '';
+      $('jTomorrow').value = '';
+      document.querySelectorAll('#jTagRow .chip-tag').forEach((el, i) => el.classList.toggle('active', i === 0));
+      document.querySelectorAll('#jCheckRow .chip').forEach(el => el.classList.remove('active'));
+    }
+  }
+
+  function renderJournalList() {
+    const q = ($('jSearch').value || '').trim().toLowerCase();
+    const list = state.journals.filter(j => !q || JSON.stringify(j).toLowerCase().includes(q));
+    if (!list.length) {
+      $('journalList').innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted);font-size:13px;">暂无日记记录。今晚睡前花 3 分钟写下第一篇吧！</div>';
+      return;
+    }
+    const labels = { cert:'考证', broadcast:'播音', financeEn:'金融英文', log:'收盘日志', workout:'薄肌', diet:'饮食', sleep:'23:15睡' };
+    $('journalList').innerHTML = list.map(j => {
+      const doneChips = Object.keys(labels).filter(k => j.checks && j.checks[k]).map(k => `<span class="badge b-green">${labels[k]}</span>`).join(' ');
+      return `<div class="journal-item">
+        <div class="journal-meta">
+          <div><strong style="color:#fff;">${j.date}</strong> <span style="color:var(--muted);">${j.weekday || weekdayCn(j.date)} • ${j.weekId}</span> <span class="badge b-amber">${j.tag || '稳健'}</span></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="color:#7dd3fc;">⏱ ${j.hours || 0}h</span>
+            <span style="color:#fcd34d;">⚡ ${j.energy || '-'}/5</span>
+            <button class="btn" style="padding:2px 7px;font-size:11px;" onclick="window._editJournal('${j.date}')">编辑</button>
+            <button class="btn btn-danger" style="padding:2px 7px;font-size:11px;" onclick="window._delJournal('${j.date}')">删</button>
+          </div>
+        </div>
+        <div style="margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px;">${doneChips || '<span class="badge b-gray">未勾选微打卡</span>'}</div>
+        <div class="journal-body">
+          ${j.highlight ? `<div>🌟 <strong>高光：</strong>${esc(j.highlight)}</div>` : ''}
+          ${j.obstacle ? `<div>🧱 <strong>卡点：</strong>${esc(j.obstacle)}</div>` : ''}
+          ${j.marketNote ? `<div>📈 <strong>收盘：</strong>${esc(j.marketNote)}</div>` : ''}
+          ${j.tomorrowAction ? `<div>🎯 <strong>明日：</strong>${esc(j.tomorrowAction)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  window._editJournal = d => { initJournalForm(d); showToast('已载入 ' + d + ' 日记'); };
+  window._delJournal = d => {
+    if (!confirm('确认删除 ' + d + ' 的日记？')) return;
+    state.journals = state.journals.filter(x => x.date !== d);
+    renderAll();
+    enqueueOrSync('deleteJournal', { date: d }, 'delJ_' + d);
+    showToast('已删除日记 ' + d);
+  };
+
+  /* ==================== 7. 24 周播音追踪与 10 分钟计时器 ==================== */
+  let timerSec = 600, timerId = null, lastPhaseIdx = -1;
+  const PHASES = [
+    { start: 0, end: 60, name: '① 声带唤醒', guide: '30秒气泡音放松喉底 + 30秒轻柔鼻腔哼鸣 m—— 找眉心微震。' },
+    { start: 60, end: 210, name: '② 精简口部操', guide: '喷唇15次 → 咧撮10组 → 撇绕唇各5圈 → 顶腮各10次 → 刮舌10次 → 绕舌各5圈。' },
+    { start: 210, end: 330, name: '③ 胸腹气息与数枣', guide: '叉腰吸气肋骨外扩，发“丝——”长音≥20秒×2组；一口气念《出东门》数枣1-10-1。' },
+    { start: 330, end: 480, name: '④ 核心绕口令', guide: '任选2段绕口令，严格按“慢速抠字 → 中速稳节奏 → 偏快练弹性”各读1遍。' },
+    { start: 480, end: 600, name: '⑤ 财经易错词正音', guide: '横扫1组财经高频易错词（业绩jì、供给jǐ、债券quàn、校准jiào、利差chā等）。' }
+  ];
+
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.46);
+    } catch (_) {}
+  }
+
+  function updateTimerUI() {
+    const m = Math.floor(timerSec / 60), s = timerSec % 60;
+    $('timerClock').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    const elapsed = 600 - timerSec;
+    const idx = PHASES.findIndex(p => elapsed >= p.start && elapsed < p.end);
+    const activeIdx = idx >= 0 ? idx : 4;
+    if (timerId && activeIdx !== lastPhaseIdx) {
+      if (lastPhaseIdx >= 0) playChime();
+      lastPhaseIdx = activeIdx;
+    }
+    $('timerPhaseBadge').textContent = timerSec === 600 ? '待启动' : timerSec === 0 ? '✅ 已完成' : PHASES[activeIdx].name;
+    $('timerGuide').textContent = timerSec === 0 ? '🎉 晨间 10 分钟唤醒完成！已自动为您准备点亮今日播音打卡。' : PHASES[activeIdx].guide;
+    document.querySelectorAll('#timerStages .st-pill').forEach(el => el.classList.toggle('now', Number(el.dataset.idx) === activeIdx && timerSec < 600));
+  }
+
+  function renderBroadcasting() {
+    const all = state.broadcasting;
+    const done = all.filter(b => b.lessonDone).length;
+    const passed = all.filter(b => b.checkPassed).length;
+    const totalDays = all.reduce((acc, b) => acc + (numVal(b.morningDays) || 0), 0);
+    const avgs = all.map(b => {
+      const vs = [numVal(b.breath), numVal(b.articulation), numVal(b.rhythm), numVal(b.presence)];
+      return vs.every(x => x !== null) ? vs.reduce((a,c)=>a+c,0)/4 : null;
+    }).filter(x => x !== null);
+    const pscs = all.map(b => numVal(b.pscScore)).filter(x => x !== null);
+
+    $('bcSummaryBadge').textContent = `已完成 ${done} / 24 周`;
+    $('bcPassedVal').textContent = `${passed} 周`;
+    $('bcDaysVal').textContent = `${totalDays} 天`;
+    $('bcAvgVal').textContent = avgs.length ? avgs[avgs.length - 1].toFixed(2) + '/5' : '—';
+    $('bcPscVal').textContent = pscs.length ? Math.max(...pscs).toFixed(1) + '分' : '—';
+
+    const filtered = all.filter(b => bcFilter === 'ALL' || b.stage.includes(bcFilter));
+    $('bcListWrap').innerHTML = filtered.map(b => {
+      const vs = [numVal(b.breath), numVal(b.articulation), numVal(b.rhythm), numVal(b.presence)];
+      const avg = vs.every(x => x !== null) ? (vs.reduce((a,c)=>a+c,0)/4).toFixed(2) : '—';
+      return `<div class="bc-row ${openBcWeeks.has(b.weekNo)?'open':''}" id="bcrow_${b.weekNo}">
+        <div class="bc-row-head">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:220px;cursor:pointer;" onclick="window._bcExpand('${b.weekNo}')">
+            <span class="badge ${b.lessonDone ? 'b-green' : 'b-gray'}">${b.weekNo}</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;">${esc(b.topic)}</div>
+              <div style="font-size:11px;color:var(--muted);">${esc(b.course)} • 盲听 ${avg}/5 • 晨间 ${b.morningDays || 0}天</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" ${b.lessonDone?'checked':''} onchange="window._bcToggle('${b.weekNo}','lessonDone',this.checked)" style="width:auto;"> 听课完成
+            </label>
+            <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" ${b.checkPassed?'checked':''} onchange="window._bcToggle('${b.weekNo}','checkPassed',this.checked)" style="width:auto;"> 验收通过
+            </label>
+            <button class="btn" style="padding:3px 8px;" onclick="window._bcExpand('${b.weekNo}')">详情</button>
+          </div>
+        </div>
+        <div class="bc-detail">
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">
+            <div>🎯 <strong>具体练习动作：</strong>${esc(b.action)}</div>
+            <div>✅ <strong>周度验收标准：</strong>${esc(b.criteria)}</div>
+          </div>
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div class="field"><label>本周晨间打卡(天)</label><input type="number" min="0" max="7" value="${b.morningDays}" onchange="window._bcField('${b.weekNo}','morningDays',this.value)"></div>
+            <div class="field"><label>气息稳度 (1-5)</label><input type="number" step="0.1" min="1" max="5" value="${b.breath}" onchange="window._bcField('${b.weekNo}','breath',this.value)"></div>
+            <div class="field"><label>吐字归音 (1-5)</label><input type="number" step="0.1" min="1" max="5" value="${b.articulation}" onchange="window._bcField('${b.weekNo}','articulation',this.value)"></div>
+            <div class="field"><label>停连节奏 (1-5)</label><input type="number" step="0.1" min="1" max="5" value="${b.rhythm}" onchange="window._bcField('${b.weekNo}','rhythm',this.value)"></div>
+            <div class="field"><label>对象感 (1-5)</label><input type="number" step="0.1" min="1" max="5" value="${b.presence}" onchange="window._bcField('${b.weekNo}','presence',this.value)"></div>
+            <div class="field"><label>口癖频次(次/分)</label><input type="number" step="0.1" min="0" value="${b.fillerRate}" onchange="window._bcField('${b.weekNo}','fillerRate',this.value)"></div>
+            <div class="field"><label>普通话模考分</label><input type="number" step="0.5" min="0" max="100" value="${b.pscScore}" onchange="window._bcField('${b.weekNo}','pscScore',this.value)"></div>
+          </div>
+          <div class="field"><label>练声体感与复盘笔记</label><input type="text" value="${esc(b.note)}" onchange="window._bcField('${b.weekNo}','note',this.value)" placeholder="记录气息、归音与录屏复盘体会..."></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window._bcExpand = wk => {
+    if (openBcWeeks.has(wk)) openBcWeeks.delete(wk); else openBcWeeks.add(wk);
+    const el = $('bcrow_' + wk);
+    if (el) el.classList.toggle('open', openBcWeeks.has(wk));
+  };
+  window._bcToggle = (wk, field, val) => {
+    const b = state.broadcasting.find(x => x.weekNo === wk);
+    if (!b) return;
+    b[field] = val;
+    renderKPIsAndFallback(); renderBroadcasting();
+    enqueueOrSync('saveBroadcasting', b, 'bc_' + wk);
+  };
+  window._bcField = (wk, field, val) => {
+    const b = state.broadcasting.find(x => x.weekNo === wk);
+    if (!b) return;
+    b[field] = field === 'note' ? val : (val === '' ? '' : Number(val));
+    renderBroadcasting();
+    enqueueOrSync('saveBroadcasting', b, 'bc_' + wk);
+  };
+
+  /* ==================== 8. 周度录入与观察池 ==================== */
+  const WEEK_BINDINGS = [
+    ['w_cert_morningDays','cert','morningDays',true], ['w_cert_hours','cert','hours',true],
+    ['w_cert_acctChapters','cert','acctChapters',true], ['w_cert_fmChapters','cert','fmChapters',true],
+    ['w_cert_accuracy','cert','accuracy',true], ['w_cert_weeklyClear','cert','weeklyClear',true], ['w_cert_note','cert','note',false],
+    ['w_inv_lunchDays','invest','lunchDays',true], ['w_inv_logCount','invest','logCount',true],
+    ['w_inv_deepReports','invest','deepReports',true], ['w_inv_posPct','invest','posPct',true],
+    ['w_inv_nav','invest','nav',true], ['w_inv_cpaVerify','invest','cpaVerify',false],
+    ['w_lang_enReads','lang','enReads',true], ['w_lang_enPhrases','lang','enPhrases',true],
+    ['w_lang_broadcastDays','lang','broadcastDays',true], ['w_lang_walkShadow','lang','walkShadow',true],
+    ['w_lang_videoCount','lang','videoCount',true], ['w_lang_fillerRate','lang','fillerRate',true],
+    ['w_lang_blindScore10','lang','blindScore10',true], ['w_lang_note','lang','note',false],
+    ['w_body_workouts','body','workouts',true], ['w_body_dietDays','body','dietDays',true],
+    ['w_body_redlineDays','body','redlineDays',true], ['w_body_sleepDays','body','sleepDays',true],
+    ['w_body_weight','body','weight',true], ['w_body_waist','body','waist',true],
+    ['w_body_bodyFat','body','bodyFat',true], ['w_body_splitDetail','body','splitDetail',false], ['w_body_note','body','note',false],
+    ['w_rev_highlight','review','highlight',false], ['w_rev_corrective','review','corrective',false], ['w_rev_calibration','review','calibration',false]
+  ];
+
+  function renderWeeklyForm() {
+    const w = getWeek(currentWeekId);
+    const sc = calcScores(w);
+    $('weeklyEditLabel').textContent = `${w.weekId} (${w.dateRange})`;
+    WEEK_BINDINGS.forEach(([id, sec, key]) => {
+      const el = $(id);
+      if (el) el.value = (w[sec] && w[sec][key] !== undefined && w[sec][key] !== null) ? w[sec][key] : '';
+    });
+    const setB = (id, v) => {
+      const el = $(id);
+      el.textContent = v === null ? '待录' : v.toFixed(1) + '%';
+      el.className = 'badge ' + (v === null ? 'b-gray' : v >= 80 ? 'b-green' : v >= 65 ? 'b-amber' : 'b-red');
+    };
+    setB('scCertBadge', sc.cert); setB('scInvBadge', sc.invest); setB('scLangBadge', sc.lang); setB('scBodyBadge', sc.body);
+  }
+
+  function renderWatchlist() {
+    const tot = state.watchlist.reduce((s, it) => s + (numVal(it.posPct) || 0), 0);
+    const b = $('wlPosBadge');
+    b.textContent = `合计试水仓位 ${tot.toFixed(1)}% ${tot <= 10 ? '✅安全' : '⚠️超10%红线'}`;
+    b.className = 'badge ' + (tot <= 10 ? 'b-green' : 'b-red');
+    $('watchlistBody').innerHTML = state.watchlist.map((it, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td><input value="${esc(it.category)}" style="width:76px;" onchange="window._wlEdit(${i},'category',this.value)"></td>
+        <td><input value="${esc(it.name)}" style="width:96px;" onchange="window._wlEdit(${i},'name',this.value)"></td>
+        <td><input value="${esc(it.code)}" style="width:92px;" onchange="window._wlEdit(${i},'code',this.value)"></td>
+        <td><input type="number" step="0.5" min="0" max="100" value="${it.posPct}" style="width:68px;" onchange="window._wlEdit(${i},'posPct',Number(this.value||0))"></td>
+        <td><input value="${esc(it.status)}" style="width:82px;" onchange="window._wlEdit(${i},'status',this.value)"></td>
+        <td><input value="${esc(it.focusMetric)}" style="min-width:180px;" onchange="window._wlEdit(${i},'focusMetric',this.value)"></td>
+      </tr>`).join('');
+  }
+  window._wlEdit = (i, k, v) => {
+    if (!state.watchlist[i]) return;
+    state.watchlist[i][k] = v;
+    const tot = state.watchlist.reduce((s, it) => s + (numVal(it.posPct) || 0), 0);
+    const b = $('wlPosBadge');
+    b.textContent = `合计试水仓位 ${tot.toFixed(1)}% ${tot <= 10 ? '✅安全' : '⚠️超10%红线'}`;
+    b.className = 'badge ' + (tot <= 10 ? 'b-green' : 'b-red');
+    saveStateLocal();
+  };
+
+  function renderHistoryTable() {
+    $('historyBody').innerHTML = state.weeks.map(w => {
+      const sc = calcScores(w);
+      const fmt = v => v === null ? '—' : v.toFixed(0) + '%';
+      const st = sc.total === null ? '<span class="badge b-gray">待启航</span>' : sc.total >= 80 ? '<span class="badge b-green">满分</span>' : sc.total >= 65 ? '<span class="badge b-amber">预警</span>' : '<span class="badge b-red">保底</span>';
+      return `<tr style="cursor:pointer;${w.weekId===currentWeekId?'background:rgba(56,189,248,0.08);':''}" onclick="window._jumpWeek('${w.weekId}')">
+        <td><strong>${w.weekId}</strong></td><td>${w.dateRange}</td>
+        <td>${fmt(sc.cert)}</td><td>${fmt(sc.invest)}</td><td>${fmt(sc.lang)}</td><td>${fmt(sc.body)}</td>
+        <td><strong>${fmt(sc.total)}</strong></td>
+        <td>${w.cert.hours !== '' ? w.cert.hours + 'h' : '—'}</td>
+        <td>${w.body.weight !== '' ? w.body.weight + 'kg' : '—'}</td>
+        <td>${st}</td>
+      </tr>`;
+    }).join('');
+  }
+  window._jumpWeek = wk => { currentWeekId = wk; renderAll(); showToast('已切换至 ' + wk); };
+
+  /* ==================== 9. 事件绑定 ==================== */
+  function bindEvents() {
+    // Stage & Week
+    $('stageSelect').addEventListener('change', e => {
+      state.stage = e.target.value;
+      renderAll();
+      enqueueOrSync('saveStage', { stage: state.stage }, 'stage');
+    });
+    $('weekSelect').addEventListener('change', e => {
+      currentWeekId = e.target.value;
+      renderAll();
+    });
+    $('btnOvertime').addEventListener('click', () => {
+      overtimeMode = !overtimeMode;
+      $('btnOvertime').textContent = '🔥 高压模式: ' + (overtimeMode ? '开' : '关');
+      $('btnOvertime').className = 'btn ' + (overtimeMode ? 'btn-danger' : '');
+      renderKPIsAndFallback();
+    });
+
+    // Quick Morning Broadcast Toggle
+    $('btnQuickMorning').addEventListener('click', () => {
+      const td = todayStr();
+      let j = state.journals.find(x => x.date === td);
+      if (!j) {
+        j = { date: td, weekday: weekdayCn(td), weekId: deriveWeekId(td), hours: '', energy: 4, tag: '稳健推进', checks: { cert:false, broadcast:true, financeEn:false, log:false, workout:false, diet:false, sleep:false }, highlight:'', obstacle:'', marketNote:'', tomorrowAction:'' };
+        state.journals.unshift(j);
+      } else {
+        j.checks = j.checks || {};
+        j.checks.broadcast = !j.checks.broadcast;
+      }
+      // 联动更新对应周次的发声日课天数
+      const wk = getWeek(j.weekId);
+      const cnt = state.journals.filter(x => x.weekId === j.weekId && x.checks && x.checks.broadcast).length;
+      wk.lang.broadcastDays = cnt;
+      if ($('jDate').value === td) initJournalForm(td);
+      renderAll();
+      enqueueOrSync('saveJournal', j, 'j_' + td);
+      enqueueOrSync('saveWeek', wk, 'w_' + wk.weekId);
+      showToast(j.checks.broadcast ? '🎙️ 今日 06:20 播音基本功已打卡！' : '已取消今日播音打卡');
+    });
+
+    // Main Tabs
+    document.querySelectorAll('#mainTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mainTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Trend Seg
+    document.querySelectorAll('#trendSeg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#trendSeg .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        trendMode = btn.dataset.mode;
+        renderTrendSvg();
+      });
+    });
+
+    // Broadcast Stage Filter
+    document.querySelectorAll('#bcStageFilter .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bcStageFilter .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        bcFilter = btn.dataset.stage;
+        renderBroadcasting();
+      });
+    });
+
+    // Journal form
+    $('jDate').addEventListener('change', e => initJournalForm(e.target.value));
+    $('jSearch').addEventListener('input', renderJournalList);
+    document.querySelectorAll('#jTagRow .chip-tag').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#jTagRow .chip-tag').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+      });
+    });
+    document.querySelectorAll('#jCheckRow .chip').forEach(el => el.addEventListener('click', () => el.classList.toggle('active')));
+    $('btnResetJournal').addEventListener('click', () => {
+      $('jHours').value = ''; $('jHighlight').value = ''; $('jObstacle').value = ''; $('jMarket').value = ''; $('jTomorrow').value = '';
+      document.querySelectorAll('#jCheckRow .chip').forEach(el => el.classList.remove('active'));
+    });
+    $('btnSaveJournal').addEventListener('click', () => {
+      const date = $('jDate').value;
+      if (!date) return showToast('请选择日期');
+      const tagEl = document.querySelector('#jTagRow .chip-tag.active');
+      const checks = {};
+      document.querySelectorAll('#jCheckRow .chip').forEach(el => { checks[el.dataset.k] = el.classList.contains('active'); });
+      const item = {
+        date,
+        weekday: weekdayCn(date),
+        weekId: $('jWeekId').value || deriveWeekId(date),
+        hours: $('jHours').value === '' ? '' : Number($('jHours').value),
+        energy: $('jEnergy').value === '' ? '' : Number($('jEnergy').value),
+        tag: tagEl ? tagEl.dataset.val : '稳健推进',
+        checks,
+        highlight: $('jHighlight').value.trim(),
+        obstacle: $('jObstacle').value.trim(),
+        marketNote: $('jMarket').value.trim(),
+        tomorrowAction: $('jTomorrow').value.trim()
+      };
+      const idx = state.journals.findIndex(x => x.date === date);
+      if (idx >= 0) state.journals[idx] = item; else state.journals.unshift(item);
+      state.journals.sort((a,b) => b.date.localeCompare(a.date));
+      renderAll();
+      enqueueOrSync('saveJournal', item, 'j_' + date);
+      showToast('💾 日记已保存' + (cfg.url ? '，正在同步至 Google Sheets' : '（本地）'));
+    });
+
+    // Aggregate week's journals into weekly settlement
+    $('btnAggJournal').addEventListener('click', () => {
+      const js = state.journals.filter(j => j.weekId === currentWeekId);
+      if (!js.length) return showToast(`当前周次 ${currentWeekId} 暂无日记可汇总`);
+      const w = getWeek(currentWeekId);
+      const sumHrs = js.reduce((s, j) => s + (numVal(j.hours) || 0), 0);
+      const cnt = k => js.filter(j => j.checks && j.checks[k]).length;
+      if (sumHrs > 0) w.cert.hours = Math.round(sumHrs * 10) / 10;
+      w.cert.morningDays = cnt('cert');
+      w.invest.lunchDays = cnt('financeEn');
+      w.invest.logCount = cnt('log');
+      w.lang.enReads = cnt('financeEn');
+      w.lang.broadcastDays = cnt('broadcast');
+      w.body.workouts = cnt('workout');
+      w.body.dietDays = cnt('diet');
+      w.body.redlineDays = cnt('diet');
+      w.body.sleepDays = cnt('sleep');
+      const hl = js.map(j => j.highlight).filter(Boolean).slice(0, 2).join('；');
+      if (hl && !w.review.highlight) w.review.highlight = hl;
+      renderAll();
+      enqueueOrSync('saveWeek', w, 'w_' + w.weekId);
+      showToast(`🔄 已将 ${js.length} 篇日记汇总写入 ${currentWeekId} 周结算！`);
+    });
+
+    // Weekly Form Auto-Sync Bindings
+    WEEK_BINDINGS.forEach(([id, sec, key, isNum]) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        const w = getWeek(currentWeekId);
+        w[sec][key] = isNum ? (el.value === '' ? '' : Number(el.value)) : el.value;
+        w.stage = state.stage;
+        renderKPIsAndFallback(); renderRadarSvg(); renderTrendSvg(); renderWeeklyForm(); renderHistoryTable();
+        enqueueOrSync('saveWeek', w, 'w_' + w.weekId);
+      });
+    });
+    $('btnForceSaveWeek').addEventListener('click', () => {
+      const w = getWeek(currentWeekId);
+      w.stage = state.stage;
+      saveStateLocal();
+      if (!cfg.url) return showToast('请先配置 Google Sheets 同步链接');
+      pushItem('saveWeek', w);
+    });
+
+    // Watchlist Save
+    $('btnSaveWatchlist').addEventListener('click', () => {
+      saveStateLocal();
+      if (!cfg.url) return showToast('观察池已保存到本地');
+      pushItem('saveWatchlist', { items: state.watchlist });
+      showToast('💾 观察池正在同步到 Google Sheets');
+    });
+
+    // Timer
+    $('btnTimerStart').addEventListener('click', () => {
+      if (timerId) return;
+      if (timerSec <= 0) timerSec = 600;
+      playChime();
+      timerId = setInterval(() => {
+        timerSec--;
+        updateTimerUI();
+        if (timerSec <= 0) {
+          clearInterval(timerId); timerId = null; playChime();
+          const td = todayStr();
+          const j = state.journals.find(x => x.date === td);
+          if (!(j && j.checks && j.checks.broadcast)) $('btnQuickMorning').click();
+        }
+      }, 1000);
+      updateTimerUI();
+    });
+    $('btnTimerPause').addEventListener('click', () => { clearInterval(timerId); timerId = null; });
+    $('btnTimerReset').addEventListener('click', () => { clearInterval(timerId); timerId = null; timerSec = 600; lastPhaseIdx = -1; updateTimerUI(); });
+
+    // Sync Modal
+    $('btnSyncConfig').addEventListener('click', () => {
+      $('cfgUrl').value = cfg.url || '';
+      $('cfgToken').value = cfg.token || '2031GO';
+      $('cfgAutoSync').checked = cfg.autoSync !== false;
+      $('cfgStatusMsg').textContent = '';
+      $('syncModal').classList.add('open');
+    });
+    $('btnCloseModal').addEventListener('click', () => $('syncModal').classList.remove('open'));
+    $('syncModal').addEventListener('click', e => { if (e.target === $('syncModal')) $('syncModal').classList.remove('open'); });
+    $('btnPull').addEventListener('click', () => pullFromCloud(false));
+    $('btnPullNow').addEventListener('click', async () => {
+      await pullFromCloud(false);
+      $('syncModal').classList.remove('open');
+    });
+    $('btnSaveCfg').addEventListener('click', async () => {
+      cfg.url = $('cfgUrl').value.trim();
+      cfg.token = $('cfgToken').value.trim();
+      cfg.autoSync = $('cfgAutoSync').checked;
+      saveCfgLocal();
+      if (!cfg.url) { $('cfgStatusMsg').textContent = '已清空云端链接，当前为本地模式。'; setSyncUI('idle', '未配置云端'); return; }
+      $('cfgStatusMsg').textContent = '正在测试连接...';
+      try {
+        const res = await apiGet('ping');
+        $('cfgStatusMsg').textContent = `✅ 连接成功！已锁定主表：《${res.title}》 (${res.serverTime})`;
+        setSyncUI('ok', '已连接云端');
+        await pullFromCloud(true);
+      } catch (err) {
+        $('cfgStatusMsg').textContent = '❌ 连接失败：' + err.message + '（请检查 URL 是否以 /exec 结尾、口令是否一致，以及部署权限是否为“任何人”）';
+        setSyncUI('err', '连接失败');
+      }
+    });
+    $('btnCopyMagicLink').addEventListener('click', () => {
+      if (location.protocol === 'file:' || !location.origin || location.origin === 'null') {
+        return ($('cfgStatusMsg').textContent = '⚠️ 请先通过 GitHub Pages 的 https:// 网址打开本页，再生成 iPhone 配对链接。');
+      }
+      const u = $('cfgUrl').value.trim(), t = $('cfgToken').value.trim();
+      if (!u) return ($('cfgStatusMsg').textContent = '请先填写 Web App URL 再复制配置链接');
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ url: u, token: t }))));
+      const magic = location.origin + location.pathname + '#cfg=' + encodeURIComponent(payload);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(magic).then(() => {
+          $('cfgStatusMsg').textContent = '✅ 已复制免输入配置链接！发到 iPhone Safari 打开即可一键完成配对。';
+        });
+      } else {
+        prompt('请全选复制此链接发送到 iPhone Safari 打开：', magic);
+      }
+    });
+
+    // JSON Backup
+    $('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'personal_growth_backup_' + todayStr() + '.json';
+      a.click();
+    });
+    $('importJsonFile').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const obj = JSON.parse(r.result);
+          if (obj.weeks) { state = obj; saveStateLocal(); renderAll(); showToast('✅ JSON 备份已恢复'); }
+        } catch (_) { showToast('❌ JSON 文件格式错误'); }
+      };
+      r.readAsText(f);
+    });
+
+    // Auto-pull on foreground switch & auto-flush on online
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cfg.url && cfg.autoSync && Date.now() - lastPullTs > 15000) {
+        pullFromCloud(true);
+      }
+    });
+    window.addEventListener('online', () => { if (cfg.url && offlineQueue.length) flushQueue(); });
+  }
+
+  /* ==================== 10. 启动初始化 ==================== */
+  initPwaAssets();
+  checkMagicConfigHash();
+  bindEvents();
+  initJournalForm(todayStr());
+  updateTimerUI();
+  renderAll();
+  if (cfg.url) {
+    setSyncUI('ok', '云端已绑定');
+    if (cfg.autoSync) pullFromCloud(true);
+  } else {
+    setSyncUI('idle', '未配置云端');
+  }
+})();
+</script>
+</body>
+</html>
